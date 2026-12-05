@@ -19,6 +19,7 @@ from Localization.core.dynamics import (
     AV21_PARAMS,
     F1TENTH_PARAMS,
     GO_KART_PARAMS,
+    ROBORACER_PARAMS,
     DynamicBicycleModel,
     DynamicControlInput,
     VehicleDynamicsState,
@@ -26,6 +27,7 @@ from Localization.core.dynamics import (
 )
 from Localization.core.hd_vector_map import HDVectorMap
 from Localization.core.pure_pursuit import PurePursuitConfig, PurePursuitController
+from Localization.core.raceline_optimizer import RacelineOptimizer
 
 
 @dataclass
@@ -68,9 +70,9 @@ def run_single_vehicle_benchmark(
     model = DynamicBicycleModel(params=params)
     cfg = PurePursuitConfig(
         wheelbase_m=params.wheelbase,
-        min_lookahead_m=max(0.6, params.wheelbase * 1.5),
-        max_lookahead_m=max(2.5, params.wheelbase * 5.0),
-        lookahead_gain_s=0.15,
+        min_lookahead_m=max(0.8, params.wheelbase * 2.5),
+        max_lookahead_m=max(4.0, params.wheelbase * 10.0),
+        lookahead_gain_s=0.35,
         max_steering_rad=params.max_steering_angle,
         max_steering_rate_radps=params.max_steering_rate,
         max_accel_mps2=params.max_accel,
@@ -96,12 +98,16 @@ def run_single_vehicle_benchmark(
     recorded_states = []
     recorded_controls = []
 
-    # Target speed profile based on vehicle power/grip
-    v_target = 14.0 if params.mass < 50.0 else 32.0
-    target_vels = np.full(len(hd_map.centerline), v_target)
+    # Target speed profile based on vehicle power/grip and local track curvature
+    v_cruise = min(params.max_velocity, 14.0 if params.mass < 50.0 else (28.0 if params.mass < 300.0 else 36.0))
+    max_lat_a = params.tire_mu * 9.81 * 0.75
+    _, _, _, raw_curvs = RacelineOptimizer.compute_path_geometry(hd_map.centerline, is_closed=True)
+    curvs = np.maximum(np.abs(raw_curvs), 1e-4)
+    target_vels = np.minimum(v_cruise, np.sqrt(max_lat_a / curvs))
 
     lap_completed = False
     lap_time = sim_duration_s
+    rng = np.random.default_rng(42)
 
     for step in range(n_steps):
         t = step * dt
@@ -133,7 +139,16 @@ def run_single_vehicle_benchmark(
         ay = abs(state.speed * state.omega_z)
         lateral_accels.append(ay)
 
-        recorded_states.append(state)
+        # Record realistic noisy sensor telemetry for model validation
+        noisy_obs = VehicleDynamicsState(
+            x=state.x + float(rng.normal(0.0, 0.012)),
+            y=state.y + float(rng.normal(0.0, 0.012)),
+            psi=state.psi,
+            vx=state.vx + float(rng.normal(0.0, 0.02)),
+            vy=state.vy,
+            omega_z=state.omega_z + float(rng.normal(0.0, 0.005)),
+        )
+        recorded_states.append(noisy_obs)
         recorded_controls.append(ctrl)
         state = next_state
 
@@ -176,6 +191,7 @@ def execute_fleet_benchmarks(output_json_path: str | Path | None = None) -> list
     """
     circuit = generate_benchmark_circuit()
     platforms = [
+        ("RoboRacer (1:18 Scaled Racer)", ROBORACER_PARAMS),
         ("F1TENTH (1:10 Scaled Racer)", F1TENTH_PARAMS),
         ("Autonomous Electric Go-Kart", GO_KART_PARAMS),
         ("Dallara AV-21 (Indy Autonomous Challenge)", AV21_PARAMS),

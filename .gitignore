@@ -42,6 +42,7 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 benchmark_results.json
+adaptation_experiment_results.json
 
 # Environment variables & secrets
 .env

@@ -100,44 +100,17 @@ def health_check():
     }
 
 
-# Static Frontend Mounting (when built)
+# Static Frontend Mounting (serves compiled React dist if present, else zero-dependency Mission Control UI)
 frontend_dist = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+embedded_cockpit = Path(__file__).resolve().parent / "static" / "cockpit.html"
 if frontend_dist.is_dir():
     app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
 else:
     @app.get("/", include_in_schema=False)
-    def root_fallback():
-        return HTMLResponse(
-            f"""<!DOCTYPE html>
-<html>
-<head>
-    <title>{settings.PROJECT_NAME}</title>
-    <style>
-        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }}
-        .card {{ background: #1e293b; padding: 40px; border-radius: 12px; border: 1px solid #334155; max-width: 650px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }}
-        h1 {{ color: #38bdf8; margin-top: 0; }}
-        a {{ color: #38bdf8; text-decoration: none; font-weight: bold; }}
-        .btn {{ display: inline-block; background: #0284c7; color: white; padding: 12px 24px; border-radius: 6px; margin: 10px 5px; }}
-        .btn:hover {{ background: #0369a1; }}
-        .badge {{ background: #065f46; color: #34d399; padding: 4px 10px; border-radius: 9999px; font-size: 0.8rem; font-weight: bold; }}
-    </style>
-</head>
-<body>
-    <div class="card">
-        <span class="badge">API ACTIVE & HEALTHY</span>
-        <h1>ApexPathAI v{settings.VERSION}</h1>
-        <p>Autonomous Vehicle Localization, State Estimation & Proving Ground Validation Platform.</p>
-        <div style="margin: 30px 0;">
-            <a href="/docs" class="btn">Explore Interactive API Docs</a>
-            <a href="/health" class="btn" style="background: #334155;">Health Check</a>
-        </div>
-        <p style="color: #94a3b8; font-size: 0.9rem;">
-            Run frontend in <code>frontend/</code> via <code>npm run dev</code> or launch full multi-container stack with <code>docker compose up</code>.
-        </p>
-    </div>
-</body>
-</html>"""
-        )
+    def root_cockpit():
+        if embedded_cockpit.is_file():
+            return HTMLResponse(embedded_cockpit.read_text(encoding="utf-8"))
+        return HTMLResponse(f"<h1>ApexPathAI v{settings.VERSION}</h1><p><a href='/docs'>API Docs</a></p>")
 
 
 def start():

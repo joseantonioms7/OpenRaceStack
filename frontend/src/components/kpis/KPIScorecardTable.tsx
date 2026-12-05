@@ -40,10 +40,10 @@ export const KPIScorecardTable: React.FC = () => {
   return (
     <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Box>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#f3f4f6' }}>
+        <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
           PROVING GROUND SAFETY & PERFORMANCE KPI SCORECARD
         </Typography>
-        <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+        <Typography variant="body2" sx={{ color: 'var(--text-sub)' }}>
           Automated regulatory verification against 7 foundational ISO 26262 ASIL-D & Euro NCAP safety standards.
         </Typography>
       </Box>
@@ -71,16 +71,16 @@ export const KPIScorecardTable: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#0f172a',
+              color: 'var(--surface-subtle)',
             }}
           >
             <Award size={28} />
           </Box>
           <Box>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: '#f9fafb' }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
               OVERALL VERDICT: {scorecard?.overall_verdict}
             </Typography>
-            <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+            <Typography variant="body2" sx={{ color: 'var(--text-sub)' }}>
               Proving Ground Circuit: {scorecard?.track_name} | Profile: {scorecard?.profile}
             </Typography>
           </Box>
@@ -90,22 +90,22 @@ export const KPIScorecardTable: React.FC = () => {
           <Typography variant="h4" sx={{ fontWeight: 800, fontFamily: 'monospace', color: isPass ? '#10b981' : '#f43f5e' }}>
             {scorecard?.compliance_score_pct}%
           </Typography>
-          <Typography variant="caption" sx={{ color: '#9ca3af' }}>
+          <Typography variant="caption" sx={{ color: 'var(--text-sub)' }}>
             REGULATORY COMPLIANCE SCORE
           </Typography>
         </Box>
       </Paper>
 
       {/* Rules Evaluation Table */}
-      <Paper sx={{ bgcolor: '#111827', borderRadius: 2, overflow: 'hidden', border: '1px solid #1f2937' }}>
+      <Paper sx={{ bgcolor: 'var(--surface-card)', borderRadius: 2, overflow: 'hidden', border: '1px solid #1f2937' }}>
         <Table>
-          <TableHead sx={{ bgcolor: '#0b0f19' }}>
+          <TableHead sx={{ bgcolor: 'var(--surface-canvas)' }}>
             <TableRow>
-              <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>RULE ID</TableCell>
-              <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>SAFETY RULE NAME</TableCell>
-              <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>STANDARD THRESHOLD</TableCell>
-              <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>MEASURED VALUE</TableCell>
-              <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>VERDICT</TableCell>
+              <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>RULE ID</TableCell>
+              <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>SAFETY RULE NAME</TableCell>
+              <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>STANDARD THRESHOLD</TableCell>
+              <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>MEASURED VALUE</TableCell>
+              <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>VERDICT</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -115,17 +115,17 @@ export const KPIScorecardTable: React.FC = () => {
                   {rule.rule_id}
                 </TableCell>
                 <TableCell>
-                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#f3f4f6' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: 'var(--text-main)' }}>
                     {rule.rule_name}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#6b7280' }}>
+                  <Typography variant="caption" sx={{ color: 'var(--text-dim)' }}>
                     {rule.description}
                   </Typography>
                 </TableCell>
-                <TableCell sx={{ fontFamily: 'monospace', color: '#94a3b8' }}>
+                <TableCell sx={{ fontFamily: 'monospace', color: 'var(--text-sub)' }}>
                   {rule.threshold}
                 </TableCell>
-                <TableCell sx={{ fontFamily: 'monospace', color: '#f9fafb', fontWeight: 700 }}>
+                <TableCell sx={{ fontFamily: 'monospace', color: 'var(--text-main)', fontWeight: 700 }}>
                   {rule.measured_value}
                 </TableCell>
                 <TableCell>

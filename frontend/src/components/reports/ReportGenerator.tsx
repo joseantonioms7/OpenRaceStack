@@ -63,10 +63,10 @@ export const ReportGenerator: React.FC = () => {
     <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#f3f4f6' }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
             VALIDATION DOSSIERS & REGULATORY REPORTING
           </Typography>
-          <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+          <Typography variant="body2" sx={{ color: 'var(--text-sub)' }}>
             Automated compilation of formal proving ground sign-offs, KPI compliance matrices, and safety documentation.
           </Typography>
         </Box>
@@ -74,7 +74,7 @@ export const ReportGenerator: React.FC = () => {
           variant="contained"
           startIcon={<Plus size={18} />}
           onClick={() => setOpenModal(true)}
-          sx={{ bgcolor: '#06b6d4', color: '#0f172a', fontWeight: 700 }}
+          sx={{ bgcolor: '#06b6d4', color: 'var(--surface-subtle)', fontWeight: 700 }}
         >
           Compile New Dossier
         </Button>
@@ -84,10 +84,10 @@ export const ReportGenerator: React.FC = () => {
       <Grid container spacing={2.5}>
         {reports.map((r) => (
           <Grid item xs={12} md={6} key={r.id}>
-            <Card sx={{ bgcolor: '#111827', border: '1px solid #1f2937', borderRadius: 2 }}>
+            <Card sx={{ bgcolor: 'var(--surface-card)', border: '1px solid #1f2937', borderRadius: 2 }}>
               <CardContent sx={{ p: 2.5 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: '#f9fafb' }}>
+                  <Typography variant="h6" sx={{ fontWeight: 700, color: 'var(--text-main)' }}>
                     {r.title}
                   </Typography>
                   <Chip
@@ -96,10 +96,10 @@ export const ReportGenerator: React.FC = () => {
                     sx={{ bgcolor: 'rgba(16, 185, 129, 0.2)', color: '#10b981', fontWeight: 800 }}
                   />
                 </Box>
-                <Typography variant="caption" sx={{ color: '#6b7280', display: 'block', mb: 1 }}>
+                <Typography variant="caption" sx={{ color: 'var(--text-dim)', display: 'block', mb: 1 }}>
                   ID: {r.id} | Session: {r.session_id} | Author: {r.author}
                 </Typography>
-                <Typography variant="body2" sx={{ color: '#94a3b8', mb: 2, fontSize: '0.85rem' }}>
+                <Typography variant="body2" sx={{ color: 'var(--text-sub)', mb: 2, fontSize: '0.85rem' }}>
                   {r.summary}
                 </Typography>
 
@@ -117,7 +117,7 @@ export const ReportGenerator: React.FC = () => {
                     size="small"
                     startIcon={<Download size={16} />}
                     onClick={() => downloadFile(r.content_markdown, `${r.id}.md`, 'text/markdown')}
-                    sx={{ color: '#9ca3af' }}
+                    sx={{ color: 'var(--text-sub)' }}
                   >
                     Download Markdown
                   </Button>
@@ -131,22 +131,22 @@ export const ReportGenerator: React.FC = () => {
       {/* Dossier Preview Modal */}
       {selectedReport && (
         <Dialog open={!!selectedReport} onClose={() => setSelectedReport(null)} maxWidth="md" fullWidth>
-          <DialogTitle sx={{ bgcolor: '#111827', color: '#f3f4f6', fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
+          <DialogTitle sx={{ bgcolor: 'var(--surface-card)', color: 'var(--text-main)', fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
             <span>{selectedReport.title}</span>
             <Chip label={selectedReport.verdict} size="small" sx={{ bgcolor: 'rgba(16, 185, 129, 0.2)', color: '#10b981' }} />
           </DialogTitle>
-          <DialogContent sx={{ bgcolor: '#111827' }}>
-            <Box sx={{ bgcolor: '#0b0f19', p: 3, borderRadius: 2, border: '1px solid #1f2937', color: '#e2e8f0', fontFamily: 'monospace', fontSize: '0.82rem', whiteSpace: 'pre-wrap' }}>
+          <DialogContent sx={{ bgcolor: 'var(--surface-card)' }}>
+            <Box sx={{ bgcolor: 'var(--surface-canvas)', p: 3, borderRadius: 2, border: '1px solid #1f2937', color: 'var(--text-main)', fontFamily: 'monospace', fontSize: '0.82rem', whiteSpace: 'pre-wrap' }}>
               {selectedReport.content_markdown}
             </Box>
           </DialogContent>
-          <DialogActions sx={{ bgcolor: '#111827', p: 2 }}>
-            <Button onClick={() => setSelectedReport(null)} sx={{ color: '#9ca3af' }}>Close</Button>
+          <DialogActions sx={{ bgcolor: 'var(--surface-card)', p: 2 }}>
+            <Button onClick={() => setSelectedReport(null)} sx={{ color: 'var(--text-sub)' }}>Close</Button>
             <Button
               variant="contained"
               startIcon={<Download size={16} />}
               onClick={() => downloadFile(selectedReport.content_markdown, `${selectedReport.id}.md`, 'text/markdown')}
-              sx={{ bgcolor: '#06b6d4', color: '#0f172a', fontWeight: 700 }}
+              sx={{ bgcolor: '#06b6d4', color: 'var(--surface-subtle)', fontWeight: 700 }}
             >
               Export Report (.md)
             </Button>
@@ -156,10 +156,10 @@ export const ReportGenerator: React.FC = () => {
 
       {/* Generate Report Dialog */}
       <Dialog open={openModal} onClose={() => setOpenModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ bgcolor: '#111827', color: '#f3f4f6', fontWeight: 700 }}>
+        <DialogTitle sx={{ bgcolor: 'var(--surface-card)', color: 'var(--text-main)', fontWeight: 700 }}>
           Compile Formal Proving Ground Dossier
         </DialogTitle>
-        <DialogContent sx={{ bgcolor: '#111827', display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
+        <DialogContent sx={{ bgcolor: 'var(--surface-card)', display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
           <TextField
             label="Report Title"
             fullWidth
@@ -179,9 +179,9 @@ export const ReportGenerator: React.FC = () => {
             onChange={(e) => setFormData({ ...formData, session_id: e.target.value })}
           />
         </DialogContent>
-        <DialogActions sx={{ bgcolor: '#111827', p: 2 }}>
-          <Button onClick={() => setOpenModal(false)} sx={{ color: '#9ca3af' }}>Cancel</Button>
-          <Button onClick={handleGenerate} variant="contained" sx={{ bgcolor: '#06b6d4', color: '#0f172a', fontWeight: 700 }}>
+        <DialogActions sx={{ bgcolor: 'var(--surface-card)', p: 2 }}>
+          <Button onClick={() => setOpenModal(false)} sx={{ color: 'var(--text-sub)' }}>Cancel</Button>
+          <Button onClick={handleGenerate} variant="contained" sx={{ bgcolor: '#06b6d4', color: 'var(--surface-subtle)', fontWeight: 700 }}>
             Generate & Sign Off
           </Button>
         </DialogActions>

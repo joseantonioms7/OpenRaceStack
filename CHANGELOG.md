@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.0] - 2026-11-28
+
+### OpenRaceStack v2.0 Complete Release (Prompts 04, 05, 06 & Full Audit Validation)
+- **Vehicle Abstraction & Dynamics (`dynamics.py`, `configs/vehicles/*.yaml`):**
+  - Added `VehicleModel(ABC)`, `VehicleParameterManager` (with YAML/JSON loading, saving, and `create_model()` factory), `VehicleModelValidator`, and declarative configs for `f1tenth.yaml`, `roboracer.yaml`, and `av21.yaml`.
+  - Added `max_velocity` and `default_model_fidelity` to `VehicleParameters` and calibrated full-scale tire cornering stiffness presets (`GO_KART_PARAMS`, `AV21_PARAMS`, `PASSENGER_GT_PARAMS`).
+- **System Identification & Cross-Platform Adaptation (`sys_id.py`, `adaptation.py`):**
+  - Implemented `SystemIdentifier(ABC)`, `BatchSystemIdentifier` (with coupled lateral force and yaw moment regression), `OnlineVehicleSystemIdentifier` (RLS), `BayesianOptimizationIdentifier` (Gaussian Process LCB), and `UncertaintyQuantifier`.
+  - Implemented `ModelMismatchDetector` ($\chi^2$ NIS gating), `CrossPlatformAdaptationManager` with pre-update physical validation gating, and `scripts/reproducible_adaptation_experiment.py`.
+- **Autonomous Racing Intelligence (`trajectory_planning.py`, `controller_interface.py`, `pid.py`, `lqr.py`, `nmpc.py`, `adaptive_mpc.py`, `controller_evaluation.py`):**
+  - Implemented `TrajectoryPlanner(ABC)`, `GlobalPathPlanner` (with `VehicleDynamicsState` support and obstacle deflection), `GeometricRacingLine`, `TimeOptimalTrajectoryPlanner`, and `DynamicFeasibilityValidator`.
+  - Implemented `Controller(ABC)`, `ControlCommand.to_vehicle_command()`, and 7 benchmarked controllers: `PIDController`, `PurePursuitController`, `StanleyController`, `LQRController`, `FrenetMPCController`, `NonlinearMPCController`, and `AdaptiveMPCController`.
+  - Added `ControllerEvaluator`, `examples/08_racing_intelligence_benchmarks.py`, and expanded automated test suite to **171 passing unit and integration tests**.
+
+---
+
 ## [2.1.0-rc1] - 2026-11-15
 
 ### OpenRaceStack Modular Autonomous Racing Framework Release Candidate 1

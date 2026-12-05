@@ -1,15 +1,34 @@
 from .adaptation import (
+    AdaptationQualityReport,
     AdaptationState,
+    CrossPlatformAdaptationManager,
+    MismatchEvent,
+    MismatchSeverity,
+    ModelMismatchDetector,
     ModelPredictionError,
     ModelPredictionValidator,
     OnlineAdaptationManager,
+    run_adaptation_comparison_experiment,
+)
+from .adaptive_mpc import (
+    AdaptiveMPCConfig,
+    AdaptiveMPCController,
 )
 from .camera_localizer import CameraLocalizer
+from .controller_evaluation import (
+    ControllerEvaluator,
+    ControllerScorecard,
+)
+from .controller_interface import (
+    ControlCommand,
+    Controller,
+)
 from .dynamics import (
     AV21_PARAMS,
     F1TENTH_PARAMS,
     GO_KART_PARAMS,
     PASSENGER_GT_PARAMS,
+    ROBORACER_PARAMS,
     DynamicBicycleModel,
     DynamicControlInput,
     KinematicBicycleModel,
@@ -18,6 +37,9 @@ from .dynamics import (
     PacejkaTireModel,
     TireModel,
     VehicleDynamicsState,
+    VehicleModel,
+    VehicleModelValidator,
+    VehicleParameterManager,
     VehicleParameters,
 )
 from .ekf_engine import LocalizationEKF
@@ -45,6 +67,7 @@ from .hd_vector_map import (
 )
 from .health_supervisor import HealthSupervisor, SensorHealthStatus
 from .lidar_localizer import LiDARLocalizer
+from .lqr import LQRConfig, LQRController
 from .map_manager import MapManager
 from .mpc_controller import ModelPredictiveController, MPCControlCommand
 from .multi_agent_sim import (
@@ -52,6 +75,8 @@ from .multi_agent_sim import (
     MultiAgentSimulationEngine,
     RacingAgent,
 )
+from .nmpc import NMPCConfig, NonlinearMPCController
+from .pid import PIDConfig, PIDController
 from .pure_pursuit import (
     PurePursuitCommand,
     PurePursuitConfig,
@@ -108,10 +133,24 @@ from .stress_replay_engine import (
     TelemetryFrame,
 )
 from .sys_id import (
+    BatchLeastSquaresIdentifier,
     BatchSystemIdentifier,
+    BayesianOptimizationIdentifier,
+    OnlineRLSIdentifier,
     OnlineVehicleSystemIdentifier,
     RecursiveLeastSquares,
     SysIdEstimate,
+    SystemIdentifier,
+    UncertaintyQuantifier,
+)
+from .trajectory_planning import (
+    DynamicFeasibilityValidator,
+    FeasibilityReport,
+    GeometricRacingLine,
+    GlobalPathPlanner,
+    PlannedTrajectory,
+    TimeOptimalTrajectoryPlanner,
+    TrajectoryPlanner,
 )
 from .types import (
     ExtrinsicsSE2,
@@ -179,9 +218,13 @@ __all__ = [
     "VehicleLimits",
     "VehicleParameters",
     "F1TENTH_PARAMS",
+    "ROBORACER_PARAMS",
     "GO_KART_PARAMS",
     "AV21_PARAMS",
     "PASSENGER_GT_PARAMS",
+    "VehicleModel",
+    "VehicleParameterManager",
+    "VehicleModelValidator",
     "TireModel",
     "LinearTireModel",
     "PacejkaTireModel",
@@ -234,9 +277,39 @@ __all__ = [
     "SysIdEstimate",
     "RecursiveLeastSquares",
     "OnlineVehicleSystemIdentifier",
+    "OnlineRLSIdentifier",
     "BatchSystemIdentifier",
+    "BatchLeastSquaresIdentifier",
+    "BayesianOptimizationIdentifier",
+    "SystemIdentifier",
+    "UncertaintyQuantifier",
     "ModelPredictionError",
     "AdaptationState",
     "ModelPredictionValidator",
     "OnlineAdaptationManager",
+    "MismatchSeverity",
+    "MismatchEvent",
+    "ModelMismatchDetector",
+    "AdaptationQualityReport",
+    "CrossPlatformAdaptationManager",
+    "run_adaptation_comparison_experiment",
+    "ControlCommand",
+    "Controller",
+    "PIDConfig",
+    "PIDController",
+    "LQRConfig",
+    "LQRController",
+    "NMPCConfig",
+    "NonlinearMPCController",
+    "AdaptiveMPCConfig",
+    "AdaptiveMPCController",
+    "ControllerScorecard",
+    "ControllerEvaluator",
+    "PlannedTrajectory",
+    "TrajectoryPlanner",
+    "GlobalPathPlanner",
+    "GeometricRacingLine",
+    "TimeOptimalTrajectoryPlanner",
+    "FeasibilityReport",
+    "DynamicFeasibilityValidator",
 ]

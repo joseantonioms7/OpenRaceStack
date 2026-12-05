@@ -70,7 +70,7 @@ export const SessionManager: React.FC = () => {
       case 'ARMED': return '#06b6d4';
       case 'PAUSED': return '#f59e0b';
       case 'ABORTED': return '#f43f5e';
-      default: return '#9ca3af';
+      default: return 'var(--text-sub)';
     }
   };
 
@@ -78,10 +78,10 @@ export const SessionManager: React.FC = () => {
     <Box sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#f3f4f6' }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
             TEST SESSION & CAMPAIGN ORCHESTRATOR
           </Typography>
-          <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+          <Typography variant="body2" sx={{ color: 'var(--text-sub)' }}>
             ISO 26262 proving ground campaign lifecycle, sector lap timing, and safety scorecards.
           </Typography>
         </Box>
@@ -89,7 +89,7 @@ export const SessionManager: React.FC = () => {
           variant="contained"
           startIcon={<Plus size={18} />}
           onClick={() => setOpenModal(true)}
-          sx={{ bgcolor: '#06b6d4', color: '#0f172a', fontWeight: 700 }}
+          sx={{ bgcolor: '#06b6d4', color: 'var(--surface-subtle)', fontWeight: 700 }}
         >
           Initialize New Campaign
         </Button>
@@ -97,11 +97,11 @@ export const SessionManager: React.FC = () => {
 
       {/* Active Session Card */}
       {activeSession ? (
-        <Paper sx={{ p: 3, bgcolor: '#111827', borderRadius: 2, mb: 3, border: '1px solid #1f2937' }}>
+        <Paper sx={{ p: 3, bgcolor: 'var(--surface-card)', borderRadius: 2, mb: 3, border: '1px solid #1f2937' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#f9fafb' }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
                   {activeSession.name}
                 </Typography>
                 <Chip
@@ -116,7 +116,7 @@ export const SessionManager: React.FC = () => {
                   }}
                 />
               </Box>
-              <Typography variant="caption" sx={{ color: '#6b7280', fontFamily: 'monospace' }}>
+              <Typography variant="caption" sx={{ color: 'var(--text-dim)', fontFamily: 'monospace' }}>
                 SESSION ID: {activeSession.id} | PROFILE: {activeSession.profile}
               </Typography>
             </Box>
@@ -129,7 +129,7 @@ export const SessionManager: React.FC = () => {
                 </Button>
               )}
               {activeSession.state === 'ARMED' && (
-                <Button variant="contained" startIcon={<Play size={16} />} onClick={() => handleTransition('start')} sx={{ bgcolor: '#10b981', color: '#0f172a', fontWeight: 700 }}>
+                <Button variant="contained" startIcon={<Play size={16} />} onClick={() => handleTransition('start')} sx={{ bgcolor: '#10b981', color: 'var(--surface-subtle)', fontWeight: 700 }}>
                   Start Campaign
                 </Button>
               )}
@@ -147,7 +147,7 @@ export const SessionManager: React.FC = () => {
                 </>
               )}
               {activeSession.state === 'PAUSED' && (
-                <Button variant="contained" startIcon={<Play size={16} />} onClick={() => handleTransition('start')} sx={{ bgcolor: '#10b981', color: '#0f172a', fontWeight: 700 }}>
+                <Button variant="contained" startIcon={<Play size={16} />} onClick={() => handleTransition('start')} sx={{ bgcolor: '#10b981', color: 'var(--surface-subtle)', fontWeight: 700 }}>
                   Resume
                 </Button>
               )}
@@ -156,32 +156,32 @@ export const SessionManager: React.FC = () => {
 
           <Grid container spacing={2} sx={{ my: 1 }}>
             <Grid item xs={3}>
-              <Box sx={{ bgcolor: '#0b0f19', p: 1.5, borderRadius: 1.5, border: '1px solid #1f2937' }}>
-                <Typography variant="caption" sx={{ color: '#6b7280' }}>TARGET LAPS</Typography>
+              <Box sx={{ bgcolor: 'var(--surface-canvas)', p: 1.5, borderRadius: 1.5, border: '1px solid #1f2937' }}>
+                <Typography variant="caption" sx={{ color: 'var(--text-dim)' }}>TARGET LAPS</Typography>
                 <Typography variant="h5" sx={{ fontWeight: 800, fontFamily: 'monospace' }}>
                   {activeSession.completed_laps} / {activeSession.target_laps}
                 </Typography>
               </Box>
             </Grid>
             <Grid item xs={3}>
-              <Box sx={{ bgcolor: '#0b0f19', p: 1.5, borderRadius: 1.5, border: '1px solid #1f2937' }}>
-                <Typography variant="caption" sx={{ color: '#6b7280' }}>BEST LAP TIME</Typography>
+              <Box sx={{ bgcolor: 'var(--surface-canvas)', p: 1.5, borderRadius: 1.5, border: '1px solid #1f2937' }}>
+                <Typography variant="caption" sx={{ color: 'var(--text-dim)' }}>BEST LAP TIME</Typography>
                 <Typography variant="h5" sx={{ fontWeight: 800, fontFamily: 'monospace', color: '#06b6d4' }}>
                   {activeSession.best_lap_time_s ? `${activeSession.best_lap_time_s.toFixed(2)}s` : '--'}
                 </Typography>
               </Box>
             </Grid>
             <Grid item xs={3}>
-              <Box sx={{ bgcolor: '#0b0f19', p: 1.5, borderRadius: 1.5, border: '1px solid #1f2937' }}>
-                <Typography variant="caption" sx={{ color: '#6b7280' }}>POSITION RMSE</Typography>
+              <Box sx={{ bgcolor: 'var(--surface-canvas)', p: 1.5, borderRadius: 1.5, border: '1px solid #1f2937' }}>
+                <Typography variant="caption" sx={{ color: 'var(--text-dim)' }}>POSITION RMSE</Typography>
                 <Typography variant="h5" sx={{ fontWeight: 800, fontFamily: 'monospace', color: '#10b981' }}>
                   {activeSession.position_rmse_m ? `${activeSession.position_rmse_m.toFixed(3)}m` : '--'}
                 </Typography>
               </Box>
             </Grid>
             <Grid item xs={3}>
-              <Box sx={{ bgcolor: '#0b0f19', p: 1.5, borderRadius: 1.5, border: '1px solid #1f2937' }}>
-                <Typography variant="caption" sx={{ color: '#6b7280' }}>SAFETY VERDICT</Typography>
+              <Box sx={{ bgcolor: 'var(--surface-canvas)', p: 1.5, borderRadius: 1.5, border: '1px solid #1f2937' }}>
+                <Typography variant="caption" sx={{ color: 'var(--text-dim)' }}>SAFETY VERDICT</Typography>
                 <Typography variant="h5" sx={{ fontWeight: 800, color: activeSession.verdict === 'PASS' ? '#10b981' : '#f59e0b' }}>
                   {activeSession.verdict}
                 </Typography>
@@ -190,19 +190,19 @@ export const SessionManager: React.FC = () => {
           </Grid>
 
           {/* Sector & Lap Timing Table */}
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, mt: 3, mb: 1.5, color: '#f3f4f6' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700, mt: 3, mb: 1.5, color: 'var(--text-main)' }}>
             RECORDED SECTORS & LAP LEADERBOARD
           </Typography>
-          <Table size="small" sx={{ bgcolor: '#0b0f19', borderRadius: 1.5, border: '1px solid #1f2937' }}>
+          <Table size="small" sx={{ bgcolor: 'var(--surface-canvas)', borderRadius: 1.5, border: '1px solid #1f2937' }}>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>LAP #</TableCell>
-                <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>TOTAL TIME</TableCell>
-                <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>SECTOR 1</TableCell>
-                <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>SECTOR 2</TableCell>
-                <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>SECTOR 3</TableCell>
-                <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>MAX SPEED</TableCell>
-                <TableCell sx={{ color: '#6b7280', fontWeight: 700 }}>LAT RMSE</TableCell>
+                <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>LAP #</TableCell>
+                <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>TOTAL TIME</TableCell>
+                <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>SECTOR 1</TableCell>
+                <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>SECTOR 2</TableCell>
+                <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>SECTOR 3</TableCell>
+                <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>MAX SPEED</TableCell>
+                <TableCell sx={{ color: 'var(--text-dim)', fontWeight: 700 }}>LAT RMSE</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -216,10 +216,10 @@ export const SessionManager: React.FC = () => {
                 activeSession.laps.map((lap) => (
                   <TableRow key={lap.lap_number}>
                     <TableCell sx={{ color: '#38bdf8', fontWeight: 700, fontFamily: 'monospace' }}>Lap {lap.lap_number}</TableCell>
-                    <TableCell sx={{ color: '#f9fafb', fontWeight: 700, fontFamily: 'monospace' }}>{lap.lap_time_s.toFixed(2)}s</TableCell>
-                    <TableCell sx={{ color: '#94a3b8', fontFamily: 'monospace' }}>{lap.sector_1_s ? `${lap.sector_1_s.toFixed(2)}s` : '--'}</TableCell>
-                    <TableCell sx={{ color: '#94a3b8', fontFamily: 'monospace' }}>{lap.sector_2_s ? `${lap.sector_2_s.toFixed(2)}s` : '--'}</TableCell>
-                    <TableCell sx={{ color: '#94a3b8', fontFamily: 'monospace' }}>{lap.sector_3_s ? `${lap.sector_3_s.toFixed(2)}s` : '--'}</TableCell>
+                    <TableCell sx={{ color: 'var(--text-main)', fontWeight: 700, fontFamily: 'monospace' }}>{lap.lap_time_s.toFixed(2)}s</TableCell>
+                    <TableCell sx={{ color: 'var(--text-sub)', fontFamily: 'monospace' }}>{lap.sector_1_s ? `${lap.sector_1_s.toFixed(2)}s` : '--'}</TableCell>
+                    <TableCell sx={{ color: 'var(--text-sub)', fontFamily: 'monospace' }}>{lap.sector_2_s ? `${lap.sector_2_s.toFixed(2)}s` : '--'}</TableCell>
+                    <TableCell sx={{ color: 'var(--text-sub)', fontFamily: 'monospace' }}>{lap.sector_3_s ? `${lap.sector_3_s.toFixed(2)}s` : '--'}</TableCell>
                     <TableCell sx={{ color: '#10b981', fontFamily: 'monospace' }}>{lap.max_velocity_mps.toFixed(1)} km/h</TableCell>
                     <TableCell sx={{ color: '#f59e0b', fontFamily: 'monospace' }}>{lap.lateral_rmse_m.toFixed(3)} m</TableCell>
                   </TableRow>
@@ -229,11 +229,11 @@ export const SessionManager: React.FC = () => {
           </Table>
         </Paper>
       ) : (
-        <Paper sx={{ p: 4, textAlign: 'center', bgcolor: '#111827', borderRadius: 2 }}>
-          <Typography variant="body1" sx={{ color: '#94a3b8', mb: 2 }}>
+        <Paper sx={{ p: 4, textAlign: 'center', bgcolor: 'var(--surface-card)', borderRadius: 2 }}>
+          <Typography variant="body1" sx={{ color: 'var(--text-sub)', mb: 2 }}>
             No active test campaign currently armed.
           </Typography>
-          <Button variant="contained" onClick={() => setOpenModal(true)} sx={{ bgcolor: '#06b6d4', color: '#0f172a', fontWeight: 700 }}>
+          <Button variant="contained" onClick={() => setOpenModal(true)} sx={{ bgcolor: '#06b6d4', color: 'var(--surface-subtle)', fontWeight: 700 }}>
             Create First Proving Ground Campaign
           </Button>
         </Paper>
@@ -241,10 +241,10 @@ export const SessionManager: React.FC = () => {
 
       {/* New Campaign Modal */}
       <Dialog open={openModal} onClose={() => setOpenModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ bgcolor: '#111827', color: '#f3f4f6', fontWeight: 700 }}>
+        <DialogTitle sx={{ bgcolor: 'var(--surface-card)', color: 'var(--text-main)', fontWeight: 700 }}>
           Initialize Proving Ground Campaign
         </DialogTitle>
-        <DialogContent sx={{ bgcolor: '#111827', display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
+        <DialogContent sx={{ bgcolor: 'var(--surface-card)', display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
           <TextField
             label="Campaign Name"
             fullWidth
@@ -283,9 +283,9 @@ export const SessionManager: React.FC = () => {
             onChange={(e) => setFormData({ ...formData, target_laps: parseInt(e.target.value) || 3 })}
           />
         </DialogContent>
-        <DialogActions sx={{ bgcolor: '#111827', p: 2 }}>
-          <Button onClick={() => setOpenModal(false)} sx={{ color: '#9ca3af' }}>Cancel</Button>
-          <Button onClick={handleCreate} variant="contained" sx={{ bgcolor: '#06b6d4', color: '#0f172a', fontWeight: 700 }}>
+        <DialogActions sx={{ bgcolor: 'var(--surface-card)', p: 2 }}>
+          <Button onClick={() => setOpenModal(false)} sx={{ color: 'var(--text-sub)' }}>Cancel</Button>
+          <Button onClick={handleCreate} variant="contained" sx={{ bgcolor: '#06b6d4', color: 'var(--surface-subtle)', fontWeight: 700 }}>
             Create Campaign
           </Button>
         </DialogActions>

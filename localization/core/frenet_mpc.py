@@ -49,6 +49,10 @@ class FrenetMPCController:
         self.prev_delta: float = 0.0
         self.prev_accel: float = 0.0
 
+    @property
+    def controller_name(self) -> str:
+        return "frenet_mpc"
+
     def reset(self) -> None:
         """Resets controller internal actuator memory."""
         self.prev_delta = 0.0
@@ -103,6 +107,7 @@ class FrenetMPCController:
         reference_curvatures: np.ndarray | None = None,
         reference_velocities: np.ndarray | None = None,
         corridor_bounds: tuple[float, float] | None = None,
+        dt: float = 0.05,
     ) -> MPCControlCommand:
         """
         Solves the constrained Frenet-frame MPC problem and returns optimal control command.

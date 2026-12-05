@@ -48,14 +48,15 @@ def test_execute_fleet_benchmarks_and_json_output(tmp_path):
     out_json = tmp_path / "fleet_benchmarks.json"
     results = execute_fleet_benchmarks(output_json_path=out_json)
 
-    assert len(results) == 3
+    assert len(results) == 4
     assert out_json.is_file()
 
     with open(out_json, encoding="utf-8") as f:
         data = json.load(f)
 
-    assert len(data) == 3
+    assert len(data) == 4
     platform_names = [d["platform_name"] for d in data]
+    assert any("RoboRacer" in p for p in platform_names)
     assert any("F1TENTH" in p for p in platform_names)
     assert any("Go-Kart" in p for p in platform_names)
     assert any("AV-21" in p for p in platform_names)

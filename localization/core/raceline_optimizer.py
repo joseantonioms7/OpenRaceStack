@@ -36,7 +36,7 @@ class VehicleLimits:
             max_accel_mps2=params.max_accel,
             max_decel_mps2=params.max_decel,
             max_lateral_accel_mps2=friction_coeff * g,
-            max_velocity_mps=45.0 if params.mass < 10.0 else 90.0,
+            max_velocity_mps=params.max_velocity,
             drag_coeff=params.drag_coeff,
             frontal_area=params.frontal_area,
             downforce_coeff=params.downforce_coeff,

@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenRaceStack v2.0 — ApexPathAI Mission Control</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg-canvas: #0a0f1c;
+      --bg-surface: #131d31;
+      --bg-subtle: #1a263f;
+      --bg-nav: #0f172a;
+      --border: #263449;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-dim: #94a3b8;
+      --primary: #22d3ee;
+      --primary-bg: rgba(34, 211, 238, 0.14);
+      --secondary: #60a5fa;
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.14);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.14);
+      --danger: #fb7185;
+      --danger-bg: rgba(251, 113, 133, 0.16);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      --canvas-bg: #090e1a;
+      --canvas-grid: #182438;
+      --track-asphalt: #273549;
+      --track-line: #475569;
+    }
+    [data-theme="light"] {
+      --bg-canvas: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-nav: #ffffff;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-dim: #64748b;
+      --primary: #0284c7;
+      --primary-bg: rgba(2, 132, 199, 0.12);
+      --secondary: #2563eb;
+      --success: #059669;
+      --success-bg: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-bg: rgba(217, 119, 6, 0.12);
+      --danger: #e11d48;
+      --danger-bg: rgba(225, 29, 72, 0.12);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+      --canvas-bg: #f8fafc;
+      --canvas-grid: #e2e8f0;
+      --track-asphalt: #cbd5e1;
+      --track-line: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s, color 0.2s;
+    }
+    /* Top Mission Control Bar */
+    .navbar {
+      position: sticky; top: 0; z-index: 30;
+      min-height: 64px; padding: 8px 18px;
+      background: var(--bg-nav);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 16px;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.35);
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand h1 span { color: var(--primary); }
+    .brand p { font-size: 11px; color: var(--text-dim); }
+    .controls-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, button, input {
+      font-family: inherit; font-size: 13px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle); color: var(--text-main);
+      padding: 7px 11px; outline: none; transition: 0.15s;
+    }
+    select:hover, button:hover { border-color: var(--primary); }
+    button { cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #062133; border-color: transparent; font-weight: 700; }
+    [data-theme="light"] .btn-primary { color: #ffffff; }
+    .btn-estop { background: #dc2626; color: #fff; border-color: #ef4444; font-weight: 800; letter-spacing: 0.4px; }
+    .btn-estop.active { background: #ef4444; animation: pulse 1.4s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--bg-subtle);
+    }
+    .badge.live { color: var(--success); border-color: var(--success); background: var(--success-bg); }
+    .badge.warn { color: var(--warning); border-color: var(--warning); background: var(--warning-bg); }
+    .badge.err { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
+    .badge.info { color: var(--primary); border-color: var(--primary); background: var(--primary-bg); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    /* App Layout */
+    .shell { display: flex; flex: 1; min-height: calc(100vh - 64px); }
+    .sidebar {
+      width: 248px; flex-shrink: 0; background: var(--bg-nav);
+      border-right: 1px solid var(--border); padding: 14px 10px;
+      display: flex; flex-direction: column; gap: 6px; transition: width 0.2s;
+    }
+    .sidebar.collapsed { width: 68px; }
+    .sidebar-label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--text-dim); padding: 4px 10px 6px; }
+    .sidebar.collapsed .sidebar-label, .sidebar.collapsed .nav-text, .sidebar.collapsed .sidebar-footer { display: none; }
+    .nav-btn {
+      width: 100%; text-align: left; justify-content: flex-start; padding: 10px 12px;
+      background: transparent; border: 1px solid transparent; border-radius: 10px;
+      color: var(--text-sub);
+    }
+    .nav-btn:hover { background: var(--bg-subtle); color: var(--text-main); border-color: var(--border); }
+    .nav-btn.active { background: var(--primary-bg); color: var(--primary); border-color: var(--primary); }
+    .nav-icon { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+    .nav-text { display: flex; flex-direction: column; }
+    .nav-title { font-size: 13.5px; font-weight: 700; color: inherit; }
+    .nav-sub { font-size: 11px; color: var(--text-dim); font-weight: 500; }
+    .sidebar-footer {
+      margin-top: auto; padding: 12px; border-radius: 10px;
+      background: var(--bg-subtle); border: 1px solid var(--border); font-size: 12px;
+    }
+
+    /* Main Workspace Area */
+    .main { flex: 1; display: flex; flex-direction: column; overflow-x: hidden; }
+    .ws-header {
+      background: var(--bg-surface); border-bottom: 1px solid var(--border);
+      padding: 16px 24px 0;
+    }
+    .ws-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ws-title-row h2 { font-size: 20px; font-weight: 800; }
+    .ws-hint { font-size: 13px; color: var(--text-sub); margin-top: 4px; }
+    .tabs { display: flex; gap: 6px; margin-top: 14px; overflow-x: auto; }
+    .tab-btn {
+      background: transparent; border: none; border-bottom: 3px solid transparent;
+      border-radius: 6px 6px 0 0; padding: 9px 14px; color: var(--text-sub); font-size: 13.5px;
+    }
+    .tab-btn:hover { color: var(--text-main); background: var(--bg-subtle); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+
+    .content { padding: 20px 24px; display: flex; flex-direction: column; gap: 18px; flex: 1; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .grid-2-1 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    @media (max-width: 1024px) { .grid-2-1 { grid-template-columns: 1fr; } .sidebar { width: 68px; } .sidebar .nav-text, .sidebar .sidebar-label, .sidebar .sidebar-footer { display: none; } }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; box-shadow: var(--shadow);
+    }
+    .metric-card { position: relative; overflow: hidden; padding-top: 20px; }
+    .metric-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--primary); }
+    .metric-card.ok::before { background: var(--success); }
+    .metric-card.warn::before { background: var(--warning); }
+    .metric-card.err::before { background: var(--danger); }
+    .metric-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .metric-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-sub); }
+    .metric-val { font-size: 30px; font-weight: 800; font-family: "JetBrains Mono", Consolas, monospace; line-height: 1.1; }
+    .metric-unit { font-size: 13px; color: var(--text-dim); font-weight: 700; margin-left: 6px; }
+    .metric-sub { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+
+    /* Track Canvas */
+    .canvas-wrap {
+      position: relative; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--canvas-bg);
+    }
+    canvas { display: block; width: 100%; height: auto; }
+    .overlay-tl { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .overlay-tr { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+    .overlay-bl {
+      position: absolute; bottom: 10px; left: 10px; padding: 8px 12px; border-radius: 8px;
+      background: var(--bg-surface); border: 1px solid var(--border); font-size: 12px; opacity: 0.94;
+    }
+
+    /* Progress / Gauge Bars */
+    .gauge-box { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 13px; margin-bottom: 12px; }
+    .bar-track { height: 10px; background: var(--border); border-radius: 6px; overflow: hidden; margin: 8px 0; position: relative; }
+    .bar-fill { height: 100%; background: var(--primary); transition: width 0.08s linear; }
+    .kv-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 13px; }
+    .mono { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 700; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); background: var(--bg-subtle); }
+    tr:hover td { background: var(--bg-subtle); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 100;
+      padding: 12px 18px; border-radius: 10px; font-weight: 700; font-size: 13px;
+      background: var(--bg-surface); border: 2px solid var(--primary); color: var(--text-main);
+      box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(10px); transition: 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .section-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .circuit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .circuit-card { cursor: pointer; transition: 0.15s; }
+    .circuit-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .circuit-card.active { border-color: var(--primary); background: var(--primary-bg); }
+    .hidden { display: none !important; }
+    pre.report-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; overflow: auto; max-height: 360px; font-size: 12px; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP INTERACTIVE MISSION CONTROL BAR -->
+  <header class="navbar">
+    <div class="brand">
+      <button id="btn-sidebar" title="Collapse/Expand sidebar" style="padding:7px 9px;">☰</button>
+      <div class="brand-icon">OR</div>
+      <div>
+        <h1>OPEN<span>RACE</span>STACK <small style="color:var(--text-dim);font-weight:700;">v2.0</small></h1>
+        <p>ApexPathAI Mission Control</p>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <select id="sel-track" title="Switch active proving ground circuit"></select>
+      <select id="sel-vehicle" title="Switch active vehicle platform"></select>
+      <select id="sel-controller" title="Switch live OpenRaceStack v2.0 controller"></select>
+      <button id="btn-pause" title="Pause or resume 20 Hz simulation">⏸ Pause</button>
+      <span id="badge-ws" class="badge warn"><span class="dot"></span> CONNECTING</span>
+      <button id="btn-theme" title="Toggle Dark / Light theme">☀️ Light</button>
+      <a href="/docs" target="_blank" style="text-decoration:none;"><button type="button" title="Open Swagger API Docs">📘 API Docs</button></a>
+      <button id="btn-estop" class="btn-estop">🛑 E-STOP</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- 5-WORKSPACE NAVIGATION RAIL -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-label">5 WORKSPACES</div>
+      <button class="nav-btn active" data-ws="mission"><span class="nav-icon">🎯</span><span class="nav-text"><span class="nav-title">Live Mission Control</span><span class="nav-sub">Track map, controls & alerts</span></span></button>
+      <button class="nav-btn" data-ws="fleet"><span class="nav-icon">🏎️</span><span class="nav-text"><span class="nav-title">Vehicles & Tracks</span><span class="nav-sub">Fleet specs & 23 circuits</span></span></button>
+      <button class="nav-btn" data-ws="analytics"><span class="nav-icon">📈</span><span class="nav-text"><span class="nav-title">Analytics & Dynamics</span><span class="nav-sub">EKF/ESKF, slip & tracking</span></span></button>
+      <button class="nav-btn" data-ws="testing"><span class="nav-icon">🧪</span><span class="nav-text"><span class="nav-title">Testing & Replay</span><span class="nav-sub">Sessions, faults & playback</span></span></button>
+      <button class="nav-btn" data-ws="validation"><span class="nav-icon">✅</span><span class="nav-text"><span class="nav-title">Validation & Reports</span><span class="nav-sub">ISO 21448 KPIs & dossiers</span></span></button>
+
+      <div class="sidebar-footer">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong>OpenRaceStack v2.0</strong>
+          <span class="badge live" style="padding:2px 7px;">READY</span>
+        </div>
+        <div style="color:var(--text-dim);font-size:11px;">20 Hz CTRV + 15-DOF ESKF<br/>7 Controllers • 23 Circuits</div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main">
+      <div class="ws-header">
+        <div class="ws-title-row">
+          <div>
+            <h2 id="ws-title">Live Mission Control</h2>
+            <p id="ws-hint" class="ws-hint">Monitor real-time 20 Hz trajectory tracking, switch controllers on the fly, and inspect corridor clearance.</p>
+          </div>
+          <div class="section-actions">
+            <span id="badge-ctrl" class="badge info">Controller: MPC</span>
+            <button onclick="switchWorkspace('testing','sensors')">⚠️ Inject Fault</button>
+            <button class="btn-primary" onclick="switchWorkspace('validation','kpis')">🏆 ISO 21448 Scorecard</button>
+          </div>
+        </div>
+        <div id="tab-bar" class="tabs"></div>
+      </div>
+
+      <div class="content">
+        <!-- WORKSPACE 1: LIVE MISSION CONTROL -->
+        <section id="view-mission-cockpit">
+          <div class="grid-4" style="margin-bottom:18px;">
+            <div id="mc-speed" class="card metric-card">
+              <div class="metric-head"><span class="metric-title">Vehicle Speed</span><span class="badge info">LIVE</span></div>
+              <div><span id="val-speed" class="metric-val">0.0</span><span class="metric-unit">km/h</span></div>
+              <div id="sub-speed" class="metric-sub">Target: 0.0 km/h</div>
+            </div>
+            <div id="mc-cte" class="card metric-card ok">
+              <div class="metric-head"><span class="metric-title">Cross-Track Error</span><span id="st-cte" class="badge live">NOMINAL</span></div>
+              <div><span id="val-cte" class="metric-val">0.000</span><span class="metric-unit">m</span></div>
+              <div class="metric-sub">Lateral offset from raceline (limit ≤ 0.60 m)</div>
+            </div>
+            <div id="mc-pos" class="card metric-card ok">
+              <div class="metric-head"><span class="metric-title">Localization Error</span><span id="st-pos" class="badge live">NOMINAL</span></div>
+              <div><span id="val-pos" class="metric-val">0.000</span><span class="metric-unit">m</span></div>
+              <div class="metric-sub">Dual-stack EKF / ESKF pose accuracy</div>
+            </div>
+            <div id="mc-conf" class="card metric-card ok">
+              <div class="metric-head"><span class="metric-title">Fusion Confidence</span><span id="st-conf" class="badge live">NOMINAL</span></div>
+              <div><span id="val-conf" class="metric-val">96</span><span class="metric-unit">%</span></div>
+              <div id="sub-conf" class="metric-sub">Primary source: GNSS</div>
+            </div>
+          </div>
+
+          <div class="grid-2-1" style="margin-bottom:18px;">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <strong style="font-size:15px;">Proving Ground Live Trajectory Map</strong>
+                  <div style="font-size:12px;color:var(--text-dim);">Real-time pose, optimal raceline, driven trail, and lookahead preview</div>
+                </div>
+                <span class="badge info">20 Hz STREAM</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="track-canvas" width="880" height="470"></canvas>
+                <div class="overlay-tl">
+                  <span class="badge live">● Ego Car</span>
+                  <span class="badge info">-- Raceline</span>
+                  <span class="badge warn">● Lookahead</span>
+                </div>
+                <div class="overlay-tr">
+                  <button id="btn-cam-overview" class="btn-primary" style="padding:5px 10px;font-size:12px;">Full Track</button>
+                  <button id="btn-cam-follow" style="padding:5px 10px;font-size:12px;">Follow Car</button>
+                </div>
+                <div class="overlay-bl">
+                  <strong id="map-track-label" style="color:var(--primary);">CIRCUIT: MONZA • LAP 1</strong>
+                  <div id="map-pose-label" class="mono" style="color:var(--text-sub);margin-top:2px;">X: 0.0 m | Y: 0.0 m | Heading: 0.0°</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <strong style="font-size:15px;">Actuation & Corridor Safety</strong>
+                <div id="ctrl-desc" style="font-size:12px;color:var(--text-dim);margin-bottom:14px;">Live commands emitted by active controller</div>
+
+                <div class="gauge-box">
+                  <div class="kv-row"><span>Steering Command (δ)</span><span id="val-steer" class="mono" style="color:var(--primary);">0.00°</span></div>
+                  <div class="bar-track"><div id="bar-steer" class="bar-fill" style="width:50%;"></div></div>
+                  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);"><span>-24° Right</span><span>0° Center</span><span>+24° Left</span></div>
+                </div>
+
+                <div class="gauge-box">
+                  <div class="kv-row"><span>Longitudinal Accel (aₓ)</span><span id="val-accel" class="mono" style="color:var(--success);">0.00 m/s²</span></div>
+                  <div class="kv-row"><span>Lateral G-Load (aᵧ)</span><span id="val-latg" class="mono" style="color:var(--warning);">0.00 G</span></div>
+                  <div class="kv-row"><span>Solve Latency</span><span id="val-solve" class="badge live mono">0.00 ms</span></div>
+                </div>
+
+                <div class="gauge-box" style="margin-bottom:0;">
+                  <div style="font-size:11px;font-weight:800;color:var(--text-dim);margin-bottom:8px;">TRACK CORRIDOR CLEARANCE</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;">
+                      <div style="font-size:11px;color:var(--text-dim);">Left Wall</div>
+                      <div id="val-ml" class="mono" style="font-size:18px;color:var(--primary);">2.50 m</div>
+                    </div>
+                    <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;">
+                      <div style="font-size:11px;color:var(--text-dim);">Right Wall</div>
+                      <div id="val-mr" class="mono" style="font-size:18px;color:var(--primary);">2.50 m</div>
+                    </div>
+                  </div>
+                  <div class="kv-row" style="margin-top:8px;font-size:12px;color:var(--text-dim);">
+                    <span id="val-station">Station: 0.0 m</span>
+                    <span id="val-lap">Lap #1</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>Live Speed & Cross-Track Error Trend (Last 60 Frames)</strong>
+              <span style="font-size:12px;color:var(--text-dim);">Cyan: Speed (km/h) • Red: Cross-Track Error (m)</span>
+            </div>
+            <canvas id="trend-canvas" width="1100" height="170" style="background:var(--bg-subtle);border-radius:8px;border:1px solid var(--border);"></canvas>
+          </div>
+        </section>
+
+        <section id="view-mission-safety" class="hidden">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <strong>Safety & Intervention Log</strong>
+              <button onclick="loadSafetyEvents()">🔄 Refresh</button>
+            </div>
+            <table>
+              <thead><tr><th>ID</th><th>Event</th><th>Severity</th><th>Station</th><th>Description</th><th>Mitigation</th></tr></thead>
+              <tbody id="tbl-safety"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- WORKSPACE 2: VEHICLES & TRACKS -->
+        <section id="view-fleet-vehicles" class="hidden">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <strong>Registered Vehicle Platforms (Synced with VehicleParameterManager)</strong>
+              <button onclick="loadVehicles()">🔄 Refresh</button>
+            </div>
+            <table>
+              <thead><tr><th>Name</th><th>Type</th><th>Mass</th><th>Wheelbase</th><th>Max Steer</th><th>Max Speed</th><th>Action</th></tr></thead>
+              <tbody id="tbl-vehicles"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="view-fleet-circuits" class="hidden">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+              <strong>23 International Grand Prix Proving Grounds (Click any circuit to load live)</strong>
+              <input id="filter-circuit" placeholder="Search track or country..." style="width:240px;" />
+            </div>
+            <div id="grid-circuits" class="circuit-grid"></div>
+          </div>
+        </section>
+
+        <section id="view-fleet-comparisons" class="hidden">
+          <div class="card">
+            <strong style="display:block;margin-bottom:12px;">Cross-Platform Fleet Benchmark Matrix</strong>
+            <table>
+              <thead><tr><th>Vehicle</th><th>Scale</th><th>Mass</th><th>Top Speed</th><th>Max Lat G</th><th>Pos RMSE</th><th>Lat RMSE</th><th>MPC Solve</th><th>Safety Pass</th></tr></thead>
+              <tbody id="tbl-fleet-comp"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- WORKSPACE 3: ANALYTICS & DYNAMICS -->
+        <section id="view-analytics-dynamics" class="hidden">
+          <div class="grid-4" id="analytics-kpis"></div>
+          <div class="card" style="margin-top:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong>Recent Dynamics & Tracking Samples</strong>
+              <button onclick="loadAnalytics()">🔄 Refresh Analytics</button>
+            </div>
+            <table>
+              <thead><tr><th>Time (s)</th><th>Speed (km/h)</th><th>Lateral G</th><th>Accel (m/s²)</th><th>Steering (°)</th><th>Cross-Track (m)</th></tr></thead>
+              <tbody id="tbl-analytics"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- WORKSPACE 4: TESTING & REPLAY -->
+        <section id="view-testing-sessions" class="hidden">
+          <div class="card" style="margin-bottom:16px;">
+            <strong style="display:block;margin-bottom:10px;">Start New Proving Ground Test Session</strong>
+            <div class="controls-row">
+              <input id="sess-name" value="OpenRaceStack v2.0 Verification Run" style="min-width:260px;" />
+              <select id="sess-profile">
+                <option value="NOMINAL_RACELINE">Nominal Raceline</option>
+                <option value="WET_GRIP_ADAPTATION">Wet Grip Adaptation</option>
+                <option value="GNSS_TUNNEL_STRESS">GNSS Tunnel Outage Stress</option>
+              </select>
+              <button class="btn-primary" onclick="createAndStartSession()">▶ Create & Start Campaign</button>
+              <button onclick="loadSessions()">🔄 Refresh</button>
+            </div>
+          </div>
+          <div class="card">
+            <strong style="display:block;margin-bottom:12px;">Test Sessions History</strong>
+            <table>
+              <thead><tr><th>Session</th><th>Track</th><th>Vehicle</th><th>State</th><th>Laps</th><th>Verdict</th><th>Controls</th></tr></thead>
+              <tbody id="tbl-sessions"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="view-testing-sensors" class="hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <strong>Real-Time Sensor Health & NIS Matrix</strong>
+                <button onclick="loadSensors()">🔄 Refresh</button>
+              </div>
+              <table>
+                <thead><tr><th>Sensor</th><th>Status</th><th>Last NIS</th><th>Updates</th><th>Rejections</th></tr></thead>
+                <tbody id="tbl-sensors"></tbody>
+              </table>
+            </div>
+            <div class="card">
+              <strong style="display:block;margin-bottom:8px;">Controlled Fault Injection (SOTIF Stress Testing)</strong>
+              <p style="font-size:12.5px;color:var(--text-dim);margin-bottom:14px;">Inject live disturbances into the 20 Hz filter loop and observe Chi-squared gating & failover.</p>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <button onclick="injectFault('gnss','dropout',4,1.0)">📡 Inject 4s GNSS Tunnel Dropout</button>
+                <button onclick="injectFault('gnss','multipath',5,3.5)">🌊 Inject 5s GNSS Multipath Noise (3.5×)</button>
+                <button onclick="injectFault('imu','drift',4,2.0)">🧭 Inject 4s IMU Gyro Drift</button>
+                <button onclick="injectFault('lidar','occlusion',3,2.5)">🔦 Inject 3s LiDAR Spray Occlusion</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-testing-replay" class="hidden">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <strong>Incident Replay Buffer</strong>
+              <div class="controls-row">
+                <button onclick="replayCtrl('play')">▶ Play</button>
+                <button onclick="replayCtrl('pause')">⏸ Pause</button>
+                <button onclick="replayCtrl('reset')">⏮ Reset</button>
+                <button onclick="loadReplay()">🔄 Refresh</button>
+              </div>
+            </div>
+            <div id="replay-summary" style="font-size:13px;color:var(--text-sub);margin-bottom:12px;"></div>
+            <table>
+              <thead><tr><th>Time (s)</th><th>Type</th><th>Severity</th><th>Description</th></tr></thead>
+              <tbody id="tbl-incidents"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- WORKSPACE 5: VALIDATION & REPORTS -->
+        <section id="view-validation-kpis" class="hidden">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <strong>ISO 21448 (SOTIF) Automated 7-Rule Scorecard</strong>
+                <div id="kpi-summary" style="font-size:12.5px;color:var(--text-sub);margin-top:3px;">Loading evaluation...</div>
+              </div>
+              <button class="btn-primary" onclick="loadKPIs()">🔄 Re-Evaluate Rules</button>
+            </div>
+            <table>
+              <thead><tr><th>Rule</th><th>Requirement</th><th>Threshold</th><th>Measured</th><th>Status</th></tr></thead>
+              <tbody id="tbl-kpis"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="view-validation-reports" class="hidden">
+          <div class="card" style="margin-bottom:16px;">
+            <strong style="display:block;margin-bottom:10px;">Compile Formal Proving Ground Validation Dossier</strong>
+            <div class="controls-row">
+              <input id="rpt-title" value="OpenRaceStack v2.0 Proving Ground Audit Dossier" style="min-width:300px;" />
+              <input id="rpt-author" value="Lead Robotics Architect" style="min-width:200px;" />
+              <button class="btn-primary" onclick="generateReport()">📄 Generate Dossier</button>
+            </div>
+          </div>
+          <div class="card">
+            <strong style="display:block;margin-bottom:10px;">Generated Validation Dossiers</strong>
+            <div id="rpt-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const WORKSPACE_META = {
+      mission: {
+        title: "Live Mission Control",
+        tabs: [
+          { id: "cockpit", label: "Live Cockpit", hint: "Real-time 2D track map, active controller actuation bars, and rolling speed/error telemetry." },
+          { id: "safety", label: "Safety & Alerts", hint: "Live emergency stop interlocks, corridor checks, and safety event history." }
+        ]
+      },
+      fleet: {
+        title: "Vehicles & Tracks",
+        tabs: [
+          { id: "vehicles", label: "Vehicle Catalog", hint: "Inspect and activate F1TENTH, RoboRacer, Dallara AV-21, or Robotaxi vehicle configurations." },
+          { id: "circuits", label: "23 Proving Grounds", hint: "Browse all 23 Grand Prix tracks and click any card to load it live." },
+          { id: "comparisons", label: "Fleet Benchmarks", hint: "Compare multi-scale vehicle speeds, lateral loads, and tracking RMSE side by side." }
+        ]
+      },
+      analytics: {
+        title: "Analytics & Dynamics",
+        tabs: [
+          { id: "dynamics", label: "Dynamics & Tracking Telemetry", hint: "Inspect localization RMSE, navigation quality, lateral G-load, and steering profiles." }
+        ]
+      },
+      testing: {
+        title: "Testing & Replay",
+        tabs: [
+          { id: "sessions", label: "Test Sessions", hint: "Create, arm, start, pause, and review multi-lap proving ground test campaigns." },
+          { id: "sensors", label: "Sensor Health & Faults", hint: "Monitor Chi-squared NIS residuals and inject controlled GNSS/IMU/LiDAR disturbances." },
+          { id: "replay", label: "Incident Replay", hint: "Inspect the time-indexed telemetry recorder and auto-bookmarked incidents." }
+        ]
+      },
+      validation: {
+        title: "Validation & Reports",
+        tabs: [
+          { id: "kpis", label: "ISO 21448 KPI Scorecard", hint: "Automated pass/fail compliance verification against 7 SOTIF proving ground safety rules." },
+          { id: "reports", label: "Validation Dossiers", hint: "Compile, preview, and download formal engineering audit dossiers in Markdown or HTML." }
+        ]
+      }
+    };
+
+    let state = {
+      ws: "mission", tab: "cockpit",
+      frame: null, circuitDetail: null, circuits: [], vehicles: [], controllers: [],
+      trail: [], trend: [], cameraMode: "overview", isPaused: false, estop: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch("/api/v1" + path, {
+        headers: { "Content-Type": "application/json" },
+        ...opts
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    // Theme toggle
+    const savedTheme = localStorage.getItem("ors-theme") || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    $("btn-theme").textContent = savedTheme === "dark" ? "☀️ Light" : "🌙 Dark";
+    $("btn-theme").onclick = () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("ors-theme", next);
+      $("btn-theme").textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+      drawTrack(); drawTrend();
+    };
+
+    $("btn-sidebar").onclick = () => $("sidebar").classList.toggle("collapsed");
+
+    $("btn-cam-overview").onclick = () => {
+      state.cameraMode = "overview";
+      $("btn-cam-overview").classList.add("btn-primary");
+      $("btn-cam-follow").classList.remove("btn-primary");
+      drawTrack();
+    };
+    $("btn-cam-follow").onclick = () => {
+      state.cameraMode = "follow";
+      $("btn-cam-follow").classList.add("btn-primary");
+      $("btn-cam-overview").classList.remove("btn-primary");
+      drawTrack();
+    };
+
+    // Workspace & Tab Switching
+    function switchWorkspace(wsId, tabId) {
+      state.ws = wsId;
+      const meta = WORKSPACE_META[wsId];
+      state.tab = tabId || meta.tabs[0].id;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.ws === wsId));
+      $("ws-title").textContent = meta.title;
+      const activeTabObj = meta.tabs.find((t) => t.id === state.tab) || meta.tabs[0];
+      $("ws-hint").textContent = activeTabObj.hint;
+
+      const bar = $("tab-bar");
+      bar.innerHTML = "";
+      meta.tabs.forEach((t) => {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (t.id === state.tab ? " active" : "");
+        b.textContent = t.label;
+        b.onclick = () => switchWorkspace(wsId, t.id);
+        bar.appendChild(b);
+      });
+
+      document.querySelectorAll(".content > section").forEach((s) => s.classList.add("hidden"));
+      const viewEl = $("view-" + wsId + "-" + state.tab);
+      if (viewEl) viewEl.classList.remove("hidden");
+
+      // Load data on demand
+      if (wsId === "mission" && state.tab === "safety") loadSafetyEvents();
+      if (wsId === "fleet" && state.tab === "vehicles") loadVehicles();
+      if (wsId === "fleet" && state.tab === "circuits") renderCircuits();
+      if (wsId === "fleet" && state.tab === "comparisons") loadFleetComparison();
+      if (wsId === "analytics") loadAnalytics();
+      if (wsId === "testing" && state.tab === "sessions") loadSessions();
+      if (wsId === "testing" && state.tab === "sensors") loadSensors();
+      if (wsId === "testing" && state.tab === "replay") loadReplay();
+      if (wsId === "validation" && state.tab === "kpis") loadKPIs();
+      if (wsId === "validation" && state.tab === "reports") loadReports();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.onclick = () => switchWorkspace(b.dataset.ws);
+    });
+
+    // Top Bar Dropdown Actions
+    $("sel-track").onchange = async (e) => {
+      const name = e.target.value;
+      await api("/circuits/select", { method: "POST", body: JSON.stringify({ circuit_name: name }) });
+      state.trail = [];
+      await loadCircuitDetail(name);
+      showToast("Switched circuit to " + name);
+    };
+    $("sel-vehicle").onchange = async (e) => {
+      const id = e.target.value;
+      await api("/vehicles/" + id + "/select", { method: "POST" });
+      showToast("Activated vehicle " + id);
+    };
+    $("sel-controller").onchange = async (e) => {
+      const ctrl = e.target.value;
+      await api("/monitoring/controller", { method: "POST", body: JSON.stringify({ controller: ctrl }) });
+      $("badge-ctrl").textContent = "Controller: " + ctrl.toUpperCase().replace("_", " ");
+      showToast("Switched controller to " + ctrl.toUpperCase());
+    };
+    $("btn-pause").onclick = async () => {
+      const action = state.isPaused ? "resume" : "pause";
+      const res = await api("/monitoring/simulation", { method: "POST", body: JSON.stringify({ action }) });
+      state.isPaused = res.is_paused;
+      $("btn-pause").textContent = state.isPaused ? "▶ Resume" : "⏸ Pause";
+      showToast(state.isPaused ? "Simulation paused" : "Simulation resumed at 20 Hz");
+    };
+    $("btn-estop").onclick = async () => {
+      const res = await api("/monitoring/estop", { method: "POST", body: JSON.stringify({ active: !state.estop }) });
+      state.estop = res.estop_active;
+      updateEstopUI();
+      showToast(res.message);
+    };
+
+    function updateEstopUI() {
+      const b = $("btn-estop");
+      b.classList.toggle("active", state.estop);
+      b.textContent = state.estop ? "⚠️ RELEASE E-STOP" : "🛑 E-STOP";
+    }
+
+    // Load Initial Catalogs
+    async function bootstrap() {
+      const [circuits, vehicles, ctrlData] = await Promise.all([
+        api("/circuits"), api("/vehicles"), api("/monitoring/controllers")
+      ]);
+      state.circuits = circuits;
+      state.vehicles = vehicles;
+      state.controllers = ctrlData.controllers || [];
+      state.isPaused = Boolean(ctrlData.is_paused);
+      $("btn-pause").textContent = state.isPaused ? "▶ Resume" : "⏸ Pause";
+
+      $("sel-track").innerHTML = circuits.map((c) => `<option value="${c.name}">🏁 ${c.name} (${c.country})</option>`).join("");
+      $("sel-vehicle").innerHTML = vehicles.map((v) => `<option value="${v.id}">🏎️ ${v.name}</option>`).join("");
+      $("sel-controller").innerHTML = state.controllers.map((c) => `<option value="${c.id}">🧠 ${c.name}</option>`).join("");
+      $("sel-controller").value = ctrlData.active_controller || "mpc";
+      $("badge-ctrl").textContent = "Controller: " + (ctrlData.active_controller || "mpc").toUpperCase().replace("_", " ");
+
+      const snap = await api("/monitoring/snapshot");
+      handleFrame(snap);
+      await loadCircuitDetail(snap.circuit || "Monza");
+      connectWS();
+    }
+
+    async function loadCircuitDetail(name) {
+      try {
+        state.circuitDetail = await api("/circuits/" + encodeURIComponent(name));
+        drawTrack();
+      } catch (e) { console.warn(e); }
+    }
+
+    function connectWS() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${proto}//${location.host}/api/v1/monitoring/ws`);
+      ws.onopen = () => {
+        $("badge-ws").className = "badge live";
+        $("badge-ws").innerHTML = '<span class="dot"></span> 20 Hz LIVE';
+      };
+      ws.onmessage = (ev) => {
+        try { handleFrame(JSON.parse(ev.data)); } catch {}
+      };
+      ws.onclose = () => {
+        $("badge-ws").className = "badge warn";
+        $("badge-ws").innerHTML = '<span class="dot"></span> RECONNECTING';
+        setTimeout(connectWS, 2000);
+      };
+    }
+
+    function handleFrame(f) {
+      const trackChanged = state.frame && f.circuit !== state.frame.circuit;
+      state.frame = f;
+      state.estop = Boolean(f.estop_active);
+      updateEstopUI();
+
+      if (f.circuit && $("sel-track").value !== f.circuit) $("sel-track").value = f.circuit;
+      if (f.vehicle_id && $("sel-vehicle").value !== f.vehicle_id) $("sel-vehicle").value = f.vehicle_id;
+      if (f.active_controller) {
+        if ($("sel-controller").value !== f.active_controller) $("sel-controller").value = f.active_controller;
+        $("badge-ctrl").textContent = "Controller: " + f.active_controller.toUpperCase().replace("_", " ");
+      }
+      if (trackChanged) { state.trail = []; loadCircuitDetail(f.circuit); }
+
+      // Update Metrics
+      const speed = f.dynamics.speed_kph || 0;
+      const target = (f.actuation.target_velocity_mps || 0) * 3.6;
+      const cte = Math.abs(f.actuation.cross_track_error_m || 0);
+      const posErr = f.dynamics.position_error_m || 0;
+      const conf = Math.round((f.diagnostics.overall_confidence || 0.95) * 100);
+
+      $("val-speed").textContent = speed.toFixed(1);
+      $("sub-speed").textContent = `Target profile: ${target.toFixed(1)} km/h`;
+      $("val-cte").textContent = cte.toFixed(3);
+      $("mc-cte").className = "card metric-card " + (cte < 0.35 ? "ok" : cte < 0.6 ? "warn" : "err");
+      $("st-cte").className = "badge " + (cte < 0.35 ? "live" : cte < 0.6 ? "warn" : "err");
+      $("st-cte").textContent = cte < 0.35 ? "NOMINAL" : cte < 0.6 ? "CAUTION" : "ALERT";
+
+      $("val-pos").textContent = posErr.toFixed(3);
+      $("mc-pos").className = "card metric-card " + (posErr < 0.35 ? "ok" : posErr < 0.6 ? "warn" : "err");
+      $("st-pos").className = "badge " + (posErr < 0.35 ? "live" : posErr < 0.6 ? "warn" : "err");
+      $("st-pos").textContent = posErr < 0.35 ? "NOMINAL" : posErr < 0.6 ? "CAUTION" : "ALERT";
+
+      $("val-conf").textContent = conf;
+      $("sub-conf").textContent = "Primary source: " + (f.diagnostics.active_primary_source || "GNSS").toUpperCase();
+
+      const steer = f.actuation.steering_angle_deg || 0;
+      $("val-steer").textContent = (steer >= 0 ? "+" : "") + steer.toFixed(2) + "°";
+      $("bar-steer").style.width = Math.min(100, Math.max(0, (steer + 24) * (100 / 48))) + "%";
+
+      const acc = f.actuation.acceleration_mps2 || 0;
+      $("val-accel").textContent = (acc >= 0 ? "+" : "") + acc.toFixed(2) + " m/s²";
+      $("val-accel").style.color = acc >= 0 ? "var(--success)" : "var(--danger)";
+      $("val-latg").textContent = (f.dynamics.lat_accel_g || 0).toFixed(2) + " G";
+      const solve = f.actuation.solve_time_ms || 0;
+      $("val-solve").textContent = solve.toFixed(2) + " ms";
+      $("val-solve").className = "badge mono " + (solve < 5 ? "live" : "warn");
+
+      $("val-ml").textContent = (f.frenet.margin_left_m ?? 2.5).toFixed(2) + " m";
+      $("val-mr").textContent = (f.frenet.margin_right_m ?? 2.5).toFixed(2) + " m";
+      $("val-station").textContent = "Station (s): " + (f.frenet.station_m || 0).toFixed(1) + " m";
+      $("val-lap").textContent = "Lap #" + (f.frenet.lap || 1);
+
+      $("map-track-label").textContent = `CIRCUIT: ${(f.circuit || "MONZA").toUpperCase()} • LAP ${f.frenet.lap || 1}`;
+      $("map-pose-label").textContent = `X: ${f.pose.x.toFixed(1)} m | Y: ${f.pose.y.toFixed(1)} m | Heading: ${f.pose.theta_deg.toFixed(1)}°`;
+
+      state.trail.push([f.pose.x, f.pose.y]);
+      if (state.trail.length > 260) state.trail.shift();
+      state.trend.push({ speed, cte });
+      if (state.trend.length > 60) state.trend.shift();
+
+      if (state.ws === "mission" && state.tab === "cockpit") {
+        drawTrack();
+        drawTrend();
+      }
+    }
+
+    function drawTrack() {
+      const c = $("track-canvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const css = getComputedStyle(document.documentElement);
+      const W = c.width, H = c.height;
+
+      ctx.fillStyle = css.getPropertyValue("--canvas-bg");
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = css.getPropertyValue("--canvas-grid");
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      const cl = state.circuitDetail?.centerline_preview || [];
+      const rl = state.circuitDetail?.raceline_preview || [];
+      const f = state.frame;
+      let minX = -100, maxX = 100, minY = -100, maxY = 100;
+      if (state.cameraMode === "follow" && f?.pose) {
+        const span = 90;
+        minX = f.pose.x - span; maxX = f.pose.x + span;
+        minY = f.pose.y - span * (H / W); maxY = f.pose.y + span * (H / W);
+      } else if (cl.length > 1) {
+        minX = Math.min(...cl.map((p) => p[0])); maxX = Math.max(...cl.map((p) => p[0]));
+        minY = Math.min(...cl.map((p) => p[1])); maxY = Math.max(...cl.map((p) => p[1]));
+      }
+      const pad = 42, spanX = Math.max(1, maxX - minX), spanY = Math.max(1, maxY - minY);
+      const scale = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+      const ox = (W - spanX * scale) / 2, oy = (H - spanY * scale) / 2;
+      const toXY = (wx, wy) => [ox + (wx - minX) * scale, H - (oy + (wy - minY) * scale)];
+
+      if (cl.length > 1) {
+        ctx.strokeStyle = css.getPropertyValue("--track-asphalt");
+        ctx.lineWidth = state.cameraMode === "follow" ? 18 : 11;
+        ctx.lineJoin = "round"; ctx.beginPath();
+        cl.forEach((p, i) => { const [x, y] = toXY(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.closePath(); ctx.stroke();
+        ctx.strokeStyle = css.getPropertyValue("--track-line"); ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      if (rl.length > 1) {
+        ctx.strokeStyle = css.getPropertyValue("--primary"); ctx.lineWidth = 2.4; ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        rl.forEach((p, i) => { const [x, y] = toXY(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (state.trail.length > 1) {
+        ctx.strokeStyle = css.getPropertyValue("--secondary"); ctx.lineWidth = 3; ctx.beginPath();
+        state.trail.forEach((p, i) => { const [x, y] = toXY(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.stroke();
+      }
+      if (f?.lookahead_waypoints?.length) {
+        ctx.fillStyle = css.getPropertyValue("--warning");
+        f.lookahead_waypoints.forEach((p, idx) => {
+          const [x, y] = toXY(p[0], p[1]); ctx.beginPath(); ctx.arc(x, y, idx === 0 ? 4.5 : 3, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+      if (f?.pose) {
+        const [vx, vy] = toXY(f.pose.x, f.pose.y);
+        ctx.save(); ctx.translate(vx, vy); ctx.rotate(-f.pose.theta_rad);
+        const col = f.estop_active ? "#ef4444" : "#10b981";
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = col; ctx.fillRect(-13, -7, 26, 14);
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(5, -5); ctx.lineTo(5, 5); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawTrend() {
+      const c = $("trend-canvas"); if (!c || state.trend.length < 2) return;
+      const ctx = c.getContext("2d"), css = getComputedStyle(document.documentElement);
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = css.getPropertyValue("--border"); ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) { const y = (H / 4) * i; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      const maxSpd = Math.max(40, ...state.trend.map((d) => d.speed));
+      ctx.strokeStyle = css.getPropertyValue("--primary"); ctx.lineWidth = 2.5; ctx.beginPath();
+      state.trend.forEach((d, i) => {
+        const x = (i / (state.trend.length - 1)) * (W - 20) + 10;
+        const y = H - 14 - (d.speed / maxSpd) * (H - 28);
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.stroke();
+
+      const maxCte = Math.max(1.0, ...state.trend.map((d) => d.cte));
+      ctx.strokeStyle = css.getPropertyValue("--danger"); ctx.lineWidth = 2; ctx.beginPath();
+      state.trend.forEach((d, i) => {
+        const x = (i / (state.trend.length - 1)) * (W - 20) + 10;
+        const y = H - 14 - (d.cte / maxCte) * (H - 28);
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    // Secondary Workspace Data Loaders
+    async function loadSafetyEvents() {
+      const d = await api("/monitoring/safety-events");
+      $("tbl-safety").innerHTML = (d.events || []).map((e) => `
+        <tr><td class="mono">${e.id}</td><td><strong>${e.event_type}</strong></td>
+        <td><span class="badge ${e.severity === "CRITICAL" ? "err" : "info"}">${e.severity}</span></td>
+        <td class="mono">${e.station_m} m</td><td>${e.description}</td><td>${e.mitigation}</td></tr>`).join("");
+    }
+
+    async function loadVehicles() {
+      const vs = await api("/vehicles");
+      state.vehicles = vs;
+      $("tbl-vehicles").innerHTML = vs.map((v) => `
+        <tr><td><strong>${v.name}</strong></td><td>${v.vehicle_type}</td><td class="mono">${v.mass_kg} kg</td>
+        <td class="mono">${v.wheelbase_m} m</td><td class="mono">${(v.max_steering_rad * 57.2958).toFixed(1)}°</td>
+        <td class="mono">${v.max_speed_mps} m/s</td>
+        <td><button class="btn-primary" onclick="activateVehicle('${v.id}')">Activate</button></td></tr>`).join("");
+    }
+    async function activateVehicle(id) {
+      await api("/vehicles/" + id + "/select", { method: "POST" });
+      $("sel-vehicle").value = id; showToast("Activated vehicle " + id);
+    }
+
+    function renderCircuits() {
+      const q = ($("filter-circuit").value || "").toLowerCase();
+      const active = state.frame?.circuit || "Monza";
+      $("grid-circuits").innerHTML = state.circuits
+        .filter((c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q))
+        .map((c) => `
+          <div class="card circuit-card ${c.name === active ? "active" : ""}" onclick="selectTrackCard('${c.name}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>${c.name}</strong>
+              ${c.name === active ? '<span class="badge live">ACTIVE</span>' : ""}
+            </div>
+            <div style="font-size:12px;color:var(--text-dim);">${c.country} • ${Math.round(c.length_m)} m • ${c.waypoints_count} pts</div>
+          </div>`).join("");
+    }
+    $("filter-circuit").oninput = renderCircuits;
+    async function selectTrackCard(name) {
+      await api("/circuits/select", { method: "POST", body: JSON.stringify({ circuit_name: name }) });
+      $("sel-track").value = name; state.trail = []; await loadCircuitDetail(name);
+      renderCircuits(); showToast("Loaded circuit " + name);
+    }
+
+    async function loadFleetComparison() {
+      const d = await api("/vehicles/fleet-comparison");
+      $("tbl-fleet-comp").innerHTML = (d.fleet_comparison || []).map((r) => `
+        <tr><td><strong>${r.name}</strong></td><td>${r.scale}</td><td class="mono">${r.mass_kg} kg</td>
+        <td class="mono">${r.top_speed_kph} km/h</td><td class="mono">${r.max_lateral_g} G</td>
+        <td class="mono">${r.pos_rmse_m} m</td><td class="mono">${r.lat_rmse_m} m</td>
+        <td class="mono">${r.mpc_solve_ms} ms</td><td><span class="badge live">${r.safety_pass_rate_pct}%</span></td></tr>`).join("");
+    }
+
+    async function loadAnalytics() {
+      const [sum, nav] = await Promise.all([api("/analytics/summary?max_points=40"), api("/analytics/navigation?max_points=40")]);
+      $("analytics-kpis").innerHTML = `
+        <div class="card metric-card ok"><div class="metric-title">Position RMSE</div><div class="metric-val">${(sum.rmse_position_m || 0).toFixed(3)}<span class="metric-unit">m</span></div></div>
+        <div class="card metric-card"><div class="metric-title">Max Speed Achieved</div><div class="metric-val">${((sum.max_speed_achieved_mps || 0) * 3.6).toFixed(1)}<span class="metric-unit">km/h</span></div></div>
+        <div class="card metric-card ok"><div class="metric-title">Cross-Track RMSE</div><div class="metric-val">${(nav.cross_track_rmse_m || 0).toFixed(3)}<span class="metric-unit">m</span></div></div>
+        <div class="card metric-card ok"><div class="metric-title">Path Efficiency</div><div class="metric-val">${(nav.path_tracking_efficiency_pct || 0).toFixed(1)}<span class="metric-unit">%</span></div></div>`;
+      $("tbl-analytics").innerHTML = (sum.dynamics_samples || []).slice(-12).reverse().map((s) => `
+        <tr><td class="mono">${s.timestamp ?? "-"}</td><td class="mono">${(s.speed_kph ?? 0).toFixed(1)}</td>
+        <td class="mono">${(s.lat_accel_g ?? 0).toFixed(2)} G</td><td class="mono">${(s.accel_mps2 ?? 0).toFixed(2)}</td>
+        <td class="mono">${(s.steering_angle_deg ?? 0).toFixed(2)}°</td><td class="mono">${(s.cross_track_error_m ?? 0).toFixed(3)}</td></tr>`).join("");
+    }
+
+    async function loadSessions() {
+      const list = await api("/sessions");
+      $("tbl-sessions").innerHTML = list.map((s) => `
+        <tr><td><strong>${s.name}</strong></td><td>${s.track_name}</td><td>${s.vehicle_id}</td>
+        <td><span class="badge info">${s.state}</span></td><td class="mono">${s.completed_laps}/${s.target_laps}</td>
+        <td><span class="badge ${s.verdict === "PASS" ? "live" : "warn"}">${s.verdict}</span></td>
+        <td><button onclick="transSess('${s.id}','start')">▶</button> <button onclick="transSess('${s.id}','pause')">⏸</button> <button onclick="transSess('${s.id}','stop')">⏹</button></td></tr>`).join("") || '<tr><td colspan="7" style="color:var(--text-dim);">No sessions created yet. Click Create & Start Campaign above.</td></tr>';
+    }
+    async function createAndStartSession() {
+      const s = await api("/sessions", {
+        method: "POST",
+        body: JSON.stringify({
+          name: $("sess-name").value || "Verification Run",
+          track_name: $("sel-track").value || "Monza",
+          vehicle_id: $("sel-vehicle").value || "apex-f1tenth-01",
+          profile: $("sess-profile").value,
+          target_laps: 3
+        })
+      });
+      await api(`/sessions/${s.id}/transition`, { method: "POST", body: JSON.stringify({ action: "arm" }) });
+      await api(`/sessions/${s.id}/transition`, { method: "POST", body: JSON.stringify({ action: "start" }) });
+      showToast("Session armed and running!");
+      loadSessions();
+    }
+    async function transSess(id, action) {
+      await api(`/sessions/${id}/transition`, { method: "POST", body: JSON.stringify({ action }) });
+      showToast("Session transitioned: " + action.toUpperCase());
+      loadSessions();
+    }
+
+    async function loadSensors() {
+      const d = await api("/sensors/matrix");
+      $("tbl-sensors").innerHTML = (d.sensors || []).map((s) => `
+        <tr><td><strong>${s.name.toUpperCase()}</strong></td>
+        <td><span class="badge ${s.healthy ? "live" : "err"}">${s.status}</span></td>
+        <td class="mono">${(s.last_nis || 0).toFixed(2)}</td><td class="mono">${s.total_updates}</td><td class="mono">${s.total_rejections}</td></tr>`).join("");
+    }
+    async function injectFault(sensor_name, fault_type, duration_sec, magnitude) {
+      const res = await api("/sensors/inject-fault", {
+        method: "POST",
+        body: JSON.stringify({ sensor_name, fault_type, duration_sec, magnitude })
+      });
+      showToast(res.message || "Fault injected!");
+      loadSensors();
+    }
+
+    async function loadReplay() {
+      const tl = await api("/replay/timeline");
+      $("replay-summary").textContent = `Circuit: ${tl.circuit_name} • Buffered Frames: ${tl.total_frames} • Duration: ${tl.duration_seconds.toFixed(1)}s • Playback: ${tl.is_playing ? "PLAYING" : "PAUSED"}`;
+      $("tbl-incidents").innerHTML = (tl.incidents || []).map((i) => `
+        <tr><td class="mono">${i.timestamp.toFixed(2)}s</td><td><strong>${i.incident_type}</strong></td>
+        <td><span class="badge ${i.severity === "CRITICAL" ? "err" : "warn"}">${i.severity}</span></td><td>${i.description}</td></tr>`).join("") || '<tr><td colspan="4" style="color:var(--text-dim);">No safety incidents recorded in current buffer.</td></tr>';
+    }
+    async function replayCtrl(action) {
+      await api("/replay/control", { method: "POST", body: JSON.stringify({ action, playback_speed: 1.0 }) });
+      showToast("Replay: " + action.toUpperCase()); loadReplay();
+    }
+
+    async function loadKPIs() {
+      const sc = await api("/kpis/scorecard");
+      $("kpi-summary").innerHTML = `Track: <strong>${sc.track_name}</strong> • Compliance Score: <strong>${sc.compliance_score_pct}%</strong> • Verdict: <span class="badge ${sc.overall_verdict === "PASS" ? "live" : "warn"}">${sc.overall_verdict}</span>`;
+      $("tbl-kpis").innerHTML = (sc.rules || []).map((r) => `
+        <tr><td class="mono">${r.rule_id}</td><td><strong>${r.rule_name}</strong><div style="font-size:11.5px;color:var(--text-dim);">${r.description}</div></td>
+        <td class="mono">${r.threshold}</td><td class="mono">${r.measured_value}</td>
+        <td><span class="badge ${r.passed ? "live" : "err"}">${r.status}</span></td></tr>`).join("");
+    }
+
+    async function loadReports() {
+      const list = await api("/reports");
+      $("rpt-list").innerHTML = list.map((r) => `
+        <div class="gauge-box" style="margin:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div><strong>${r.title}</strong> <span class="badge ${r.verdict === "PASS" ? "live" : "warn"}">${r.verdict}</span>
+            <div style="font-size:12px;color:var(--text-dim);">By ${r.author} • ${r.created_at}</div></div>
+            <div class="controls-row">
+              <a href="/api/v1/reports/${r.id}/download?format=markdown" target="_blank"><button>⬇ Markdown</button></a>
+              <a href="/api/v1/reports/${r.id}/download?format=html" target="_blank"><button>⬇ HTML</button></a>
+            </div>
+          </div>
+          <pre class="report-box">${(r.content_markdown || "").slice(0, 1200)}</pre>
+        </div>`).join("") || '<div style="color:var(--text-dim);font-size:13px;">No dossiers yet. Click Generate Dossier above.</div>';
+    }
+    async function generateReport() {
+      await api("/reports", {
+        method: "POST",
+        body: JSON.stringify({
+          session_id: "live-proving-ground",
+          title: $("rpt-title").value,
+          author: $("rpt-author").value
+        })
+      });
+      showToast("Formal Validation Dossier compiled!");
+      loadReports();
+    }
+
+    switchWorkspace("mission", "cockpit");
+    bootstrap();
+  </script>
+</body>
+</html>

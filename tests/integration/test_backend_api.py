@@ -264,3 +264,32 @@ def test_circuit_evaluation(backend_client):
     assert "complexity_rating" in data
     assert "sectors" in data
     assert len(data["sectors"]) == 3
+
+
+def test_mission_control_ui_and_controller_switching(backend_client):
+    """Verifies embedded Mission Control UI and live OpenRaceStack v2.0 controller/simulation controls."""
+    res_ui = backend_client.get("/")
+    assert res_ui.status_code == 200
+    assert "OpenRaceStack v2.0" in res_ui.text
+
+    res_list = backend_client.get("/api/v1/monitoring/controllers")
+    assert res_list.status_code == 200
+    ctrls = res_list.json()["controllers"]
+    assert len(ctrls) >= 7
+
+    for ctrl_id in ["pid", "pure_pursuit", "stanley", "lqr", "frenet_mpc", "adaptive_mpc", "mpc"]:
+        res_sel = backend_client.post("/api/v1/monitoring/controller", json={"controller": ctrl_id})
+        assert res_sel.status_code == 200
+        assert res_sel.json()["active_controller"] == ctrl_id
+        # Verify telemetry snapshot executes cleanly with the newly selected controller
+        res_snap = backend_client.get("/api/v1/monitoring/snapshot")
+        assert res_snap.status_code == 200
+
+    res_pause = backend_client.post("/api/v1/monitoring/simulation", json={"action": "pause"})
+    assert res_pause.status_code == 200
+    assert res_pause.json()["is_paused"] is True
+
+    res_resume = backend_client.post("/api/v1/monitoring/simulation", json={"action": "resume"})
+    assert res_resume.status_code == 200
+    assert res_resume.json()["is_paused"] is False
+

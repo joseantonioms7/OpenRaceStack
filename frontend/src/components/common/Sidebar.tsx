@@ -6,137 +6,267 @@ import {
   ListItemIcon,
   ListItemText,
   Typography,
-  Divider,
+  Tooltip,
+  Chip,
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import {
   Gauge,
   Car,
-  Map,
-  ClipboardList,
-  Crosshair,
   TrendingUp,
-  Cpu,
-  History,
-  CheckCircle2,
-  FileText,
-  Compass,
-  ShieldAlert,
-  Users,
+  FlaskConical,
+  ShieldCheck,
 } from 'lucide-react';
 
-export type ActiveModule =
-  | 'monitoring'
-  | 'vehicles'
-  | 'loc_overview'
-  | 'circuit_perf'
-  | 'nav_quality'
-  | 'sensor_health'
-  | 'veh_dynamics'
-  | 'safety_events'
-  | 'session_analytics'
-  | 'fleet_comparisons'
-  | 'replay'
-  | 'kpis'
-  | 'reports';
+export type WorkspaceId =
+  | 'mission'
+  | 'fleet'
+  | 'analytics'
+  | 'testing'
+  | 'validation';
 
-interface SidebarProps {
-  activeModule: ActiveModule;
-  onSelectModule: (module: ActiveModule) => void;
+export interface WorkspaceDefinition {
+  id: WorkspaceId;
+  label: string;
+  shortDesc: string;
+  description: string;
+  icon: React.ReactNode;
+  tabs: { id: string; label: string; hint: string }[];
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ activeModule, onSelectModule }) => {
-  const dashboardSections = [
-    { id: 'vehicles' as ActiveModule, label: 'Vehicle Overview', icon: <Car size={18} /> },
-    { id: 'loc_overview' as ActiveModule, label: 'Localization Overview', icon: <Crosshair size={18} /> },
-    { id: 'circuit_perf' as ActiveModule, label: 'Circuit Performance', icon: <Map size={18} /> },
-    { id: 'nav_quality' as ActiveModule, label: 'Navigation Quality', icon: <Compass size={18} /> },
-    { id: 'sensor_health' as ActiveModule, label: 'Sensor Health', icon: <Cpu size={18} /> },
-    { id: 'veh_dynamics' as ActiveModule, label: 'Vehicle Dynamics', icon: <TrendingUp size={18} /> },
-    { id: 'safety_events' as ActiveModule, label: 'Safety Events', icon: <ShieldAlert size={18} /> },
-    { id: 'session_analytics' as ActiveModule, label: 'Session Analytics', icon: <ClipboardList size={18} /> },
-    { id: 'fleet_comparisons' as ActiveModule, label: 'Fleet Comparisons', icon: <Users size={18} /> },
-  ];
+export const WORKSPACES: WorkspaceDefinition[] = [
+  {
+    id: 'mission',
+    label: 'Live Mission Control',
+    shortDesc: 'Track map, controls & alerts',
+    description: 'Monitor real-time 20 Hz trajectory tracking, switch controllers on the fly, and inspect active safety alerts.',
+    icon: <Gauge size={20} />,
+    tabs: [
+      { id: 'cockpit', label: 'Live Cockpit', hint: 'Real-time 2D track map, steering/throttle bars, and rolling speed/error telemetry' },
+      { id: 'safety', label: 'Safety & Alerts', hint: 'Emergency stop interlock log, corridor breaches, and mitigation timeline' },
+    ],
+  },
+  {
+    id: 'fleet',
+    label: 'Vehicles & Tracks',
+    shortDesc: 'Fleet specs & 23 circuits',
+    description: 'Browse and select vehicle platforms (F1TENTH, RoboRacer, Dallara AV-21, Robotaxi), compare benchmarks, or load any of the 23 Grand Prix tracks.',
+    icon: <Car size={20} />,
+    tabs: [
+      { id: 'vehicles', label: 'Vehicle Catalog', hint: 'Inspect, create, or activate vehicle platforms and sensor extrinsics' },
+      { id: 'circuits', label: '23 Proving Grounds', hint: 'Preview track layouts and switch the active simulation circuit' },
+      { id: 'comparisons', label: 'Fleet Benchmarks', hint: 'Side-by-side performance comparison across vehicle scales' },
+    ],
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics & Dynamics',
+    shortDesc: 'EKF/ESKF, slip & tracking',
+    description: 'Inspect vehicle dynamics envelopes (G-G forces, sideslip), Dual-Stack EKF/ESKF localization accuracy, and path-following efficiency.',
+    icon: <TrendingUp size={20} />,
+    tabs: [
+      { id: 'dynamics', label: 'Vehicle Dynamics', hint: 'Tire sideslip angle, lateral G-load, curvature, and actuator envelope' },
+      { id: 'localization', label: 'Localization (EKF / ESKF)', hint: 'Position RMSE, CEP50/95, and Kalman filter innovation residuals' },
+      { id: 'navigation', label: 'Navigation Quality', hint: 'Cross-track RMSE, heading alignment, and path tracking efficiency' },
+    ],
+  },
+  {
+    id: 'testing',
+    label: 'Testing & Replay',
+    shortDesc: 'Sessions, faults & playback',
+    description: 'Run structured proving ground test campaigns, inject controlled sensor faults (GNSS dropout, multipath), and scrub through recorded telemetry.',
+    icon: <FlaskConical size={20} />,
+    tabs: [
+      { id: 'sessions', label: 'Test Sessions', hint: 'Create, arm, start, pause, and review multi-lap test campaigns' },
+      { id: 'sensors', label: 'Sensor Health & Faults', hint: 'Monitor NIS health matrix and inject GNSS/LiDAR/IMU disturbances' },
+      { id: 'replay', label: 'Incident Replay', hint: 'Scrub through time-indexed telemetry frames and auto-bookmarked incidents' },
+    ],
+  },
+  {
+    id: 'validation',
+    label: 'Validation & Reports',
+    shortDesc: 'ISO 21448 KPIs & exports',
+    description: 'Evaluate automated pass/fail compliance against 7 ISO 21448 (SOTIF) safety rules and export formal audit dossiers in Markdown or HTML.',
+    icon: <ShieldCheck size={20} />,
+    tabs: [
+      { id: 'kpis', label: 'ISO 21448 KPI Scorecard', hint: 'Automated 7-rule regulatory compliance checks and pass/fail verdicts' },
+      { id: 'reports', label: 'Validation Dossiers', hint: 'Generate, preview, and download formal engineering audit reports' },
+    ],
+  },
+];
 
-  const toolsAndEngines = [
-    { id: 'monitoring' as ActiveModule, label: 'Live Cockpit Stream', icon: <Gauge size={18} /> },
-    { id: 'kpis' as ActiveModule, label: 'ISO 21448 Scorecards', icon: <CheckCircle2 size={18} /> },
-    { id: 'replay' as ActiveModule, label: 'Incident Replay Engine', icon: <History size={18} /> },
-    { id: 'reports' as ActiveModule, label: 'Validation Dossiers', icon: <FileText size={18} /> },
-  ];
+interface SidebarProps {
+  activeWorkspace: WorkspaceId;
+  onSelectWorkspace: (workspace: WorkspaceId) => void;
+  collapsed: boolean;
+}
 
-  const renderItem = (item: { id: ActiveModule; label: string; icon: React.ReactNode }) => {
-    const isActive = activeModule === item.id;
-    return (
-      <ListItemButton
-        key={item.id}
-        onClick={() => onSelectModule(item.id)}
-        sx={{
-          borderRadius: 1.5,
-          mb: 0.5,
-          bgcolor: isActive ? 'rgba(6, 182, 212, 0.12)' : 'transparent',
-          color: isActive ? '#06b6d4' : '#94a3b8',
-          border: 1,
-          borderColor: isActive ? 'rgba(6, 182, 212, 0.3)' : 'transparent',
-          '&:hover': {
-            bgcolor: isActive ? 'rgba(6, 182, 212, 0.16)' : 'rgba(255, 255, 255, 0.04)',
-            color: isActive ? '#06b6d4' : '#f8fafc',
-          },
-        }}
-      >
-        <ListItemIcon sx={{ minWidth: 32, color: 'inherit' }}>{item.icon}</ListItemIcon>
-        <ListItemText
-          primary={item.label}
-          primaryTypographyProps={{
-            fontSize: '0.84rem',
-            fontWeight: isActive ? 700 : 500,
-          }}
-        />
-      </ListItemButton>
-    );
-  };
+export const Sidebar: React.FC<SidebarProps> = ({
+  activeWorkspace,
+  onSelectWorkspace,
+  collapsed,
+}) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
 
   return (
     <Box
       sx={{
-        width: 260,
+        width: collapsed ? 74 : 252,
         flexShrink: 0,
-        bgcolor: '#0f172a',
-        borderRight: '1px solid #1f2937',
-        height: 'calc(100vh - 64px)',
+        bgcolor: isDark ? '#0f172a' : '#ffffff',
+        borderRight: `1px solid ${theme.palette.divider}`,
+        height: 'calc(100vh - 68px)',
         display: 'flex',
         flexDirection: 'column',
+        transition: 'width 0.2s ease',
+        overflowX: 'hidden',
       }}
     >
-      <Box sx={{ p: 2, pb: 1 }}>
-        <Typography variant="overline" sx={{ color: '#64748b', fontWeight: 700, letterSpacing: 1.2 }}>
-          ENGINEERING DASHBOARD
-        </Typography>
-      </Box>
+      {!collapsed && (
+        <Box sx={{ px: 2.25, pt: 2.25, pb: 1 }}>
+          <Typography
+            variant="overline"
+            sx={{ color: 'text.secondary', fontWeight: 800, letterSpacing: 1.2, fontSize: '0.7rem' }}
+          >
+            WORKSPACES
+          </Typography>
+        </Box>
+      )}
 
-      <List sx={{ px: 1, py: 0.5, overflowY: 'auto' }}>
-        {dashboardSections.map(renderItem)}
+      <List sx={{ px: 1.25, py: 1, flex: 1, overflowY: 'auto' }}>
+        {WORKSPACES.map((ws) => {
+          const isActive = activeWorkspace === ws.id;
+          const button = (
+            <ListItemButton
+              key={ws.id}
+              onClick={() => onSelectWorkspace(ws.id)}
+              sx={{
+                borderRadius: 2,
+                mb: 0.75,
+                py: collapsed ? 1.4 : 1.2,
+                px: collapsed ? 1.5 : 1.5,
+                justifyContent: collapsed ? 'center' : 'flex-start',
+                bgcolor: isActive
+                  ? isDark
+                    ? 'rgba(34, 211, 238, 0.14)'
+                    : 'rgba(2, 132, 199, 0.12)'
+                  : 'transparent',
+                color: isActive ? 'primary.main' : 'text.secondary',
+                border: 1,
+                borderColor: isActive
+                  ? isDark
+                    ? 'rgba(34, 211, 238, 0.4)'
+                    : 'rgba(2, 132, 199, 0.35)'
+                  : 'transparent',
+                '&:hover': {
+                  bgcolor: isActive
+                    ? isDark
+                      ? 'rgba(34, 211, 238, 0.2)'
+                      : 'rgba(2, 132, 199, 0.16)'
+                    : isDark
+                      ? 'rgba(255, 255, 255, 0.06)'
+                      : 'rgba(15, 23, 42, 0.05)',
+                  color: isActive ? 'primary.main' : 'text.primary',
+                },
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  minWidth: collapsed ? 0 : 36,
+                  color: 'inherit',
+                  justifyContent: 'center',
+                }}
+              >
+                {ws.icon}
+              </ListItemIcon>
+              {!collapsed && (
+                <ListItemText
+                  primary={ws.label}
+                  secondary={ws.shortDesc}
+                  primaryTypographyProps={{
+                    fontSize: '0.88rem',
+                    fontWeight: isActive ? 700 : 600,
+                    color: isActive ? 'primary.main' : 'text.primary',
+                  }}
+                  secondaryTypographyProps={{
+                    fontSize: '0.72rem',
+                    color: 'text.secondary',
+                    noWrap: true,
+                  }}
+                />
+              )}
+            </ListItemButton>
+          );
+
+          return collapsed ? (
+            <Tooltip key={ws.id} title={`${ws.label} — ${ws.shortDesc}`} placement="right" arrow>
+              {button}
+            </Tooltip>
+          ) : (
+            button
+          );
+        })}
       </List>
 
-      <Divider sx={{ my: 1, borderColor: '#1e293b' }} />
-
-      <Box sx={{ px: 2, py: 0.5 }}>
-        <Typography variant="overline" sx={{ color: '#64748b', fontWeight: 700, letterSpacing: 1.2 }}>
-          PLATFORM ENGINES
-        </Typography>
-      </Box>
-
-      <List sx={{ px: 1, py: 0.5, overflowY: 'auto' }}>
-        {toolsAndEngines.map(renderItem)}
-      </List>
-
-      <Box sx={{ mt: 'auto', p: 2, borderTop: '1px solid #1f2937', bgcolor: '#0b1329' }}>
-        <Typography variant="caption" sx={{ color: '#64748b', display: 'block' }}>
-          ApexPathAI Platform v2.0.0-rc1
-        </Typography>
-        <Typography variant="caption" sx={{ color: '#10b981', display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.5 }}>
-          <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#10b981' }} />
-          Online • 20 Hz CTRV+ESKF
-        </Typography>
+      {/* Footer Status */}
+      <Box
+        sx={{
+          mt: 'auto',
+          p: collapsed ? 1.25 : 2,
+          borderTop: `1px solid ${theme.palette.divider}`,
+          bgcolor: isDark ? '#0b1222' : '#f8fafc',
+          textAlign: collapsed ? 'center' : 'left',
+        }}
+      >
+        {collapsed ? (
+          <Tooltip title="OpenRaceStack v2.0 • 20 Hz CTRV + ESKF Active" placement="right">
+            <Box
+              sx={{
+                width: 10,
+                height: 10,
+                borderRadius: '50%',
+                bgcolor: 'success.main',
+                mx: 'auto',
+                boxShadow: `0 0 8px ${theme.palette.success.main}`,
+              }}
+            />
+          </Tooltip>
+        ) : (
+          <>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.75 }}>
+              <Typography variant="caption" sx={{ color: 'text.primary', fontWeight: 700 }}>
+                OpenRaceStack v2.0
+              </Typography>
+              <Chip
+                label="READY"
+                size="small"
+                sx={{
+                  height: 18,
+                  fontSize: '0.62rem',
+                  fontWeight: 800,
+                  bgcolor: `${theme.palette.success.main}22`,
+                  color: 'success.main',
+                }}
+              />
+            </Box>
+            <Typography
+              variant="caption"
+              sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.75, fontSize: '0.73rem' }}
+            >
+              <Box
+                sx={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  bgcolor: 'success.main',
+                  flexShrink: 0,
+                }}
+              />
+              20 Hz Dual EKF / ESKF Stack
+            </Typography>
+          </>
+        )}
       </Box>
     </Box>
   );

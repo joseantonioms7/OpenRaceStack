@@ -52,10 +52,10 @@ export const SensorDiagnostics: React.FC = () => {
   return (
     <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Box>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#f3f4f6' }}>
+        <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
           SENSOR HEALTH SUPERVISOR & FAULT INJECTION
         </Typography>
-        <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+        <Typography variant="body2" sx={{ color: 'var(--text-sub)' }}>
           Statistical Chi-squared NIS outlier gating, starvation timeouts, and automated failover stress simulation.
         </Typography>
       </Box>
@@ -74,16 +74,16 @@ export const SensorDiagnostics: React.FC = () => {
             <Grid item xs={12} sm={6} md={3} key={s.sensor_name}>
               <Card
                 sx={{
-                  bgcolor: '#111827',
+                  bgcolor: 'var(--surface-card)',
                   border: 1,
-                  borderColor: isOk ? '#1f2937' : '#ef4444',
+                  borderColor: isOk ? 'var(--border-color)' : '#ef4444',
                   borderRadius: 2,
                   boxShadow: isOk ? 'none' : '0 0 15px rgba(239, 68, 68, 0.3)',
                 }}
               >
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#f9fafb', textTransform: 'uppercase' }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'var(--text-main)', textTransform: 'uppercase' }}>
                       {s.sensor_name}
                     </Typography>
                     <Chip
@@ -99,28 +99,28 @@ export const SensorDiagnostics: React.FC = () => {
                     />
                   </Box>
 
-                  <Box sx={{ bgcolor: '#0b0f19', p: 1.5, borderRadius: 1.5, border: '1px solid #1f2937', display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <Box sx={{ bgcolor: 'var(--surface-canvas)', p: 1.5, borderRadius: 1.5, border: '1px solid #1f2937', display: 'flex', flexDirection: 'column', gap: 1 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" sx={{ color: '#6b7280' }}>UPDATE RATE</Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--text-dim)' }}>UPDATE RATE</Typography>
                       <Typography variant="caption" sx={{ color: '#06b6d4', fontWeight: 700, fontFamily: 'monospace' }}>
                         {s.message_rate_hz} Hz
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" sx={{ color: '#6b7280' }}>TOTAL UPDATES</Typography>
-                      <Typography variant="caption" sx={{ color: '#f3f4f6', fontFamily: 'monospace' }}>
+                      <Typography variant="caption" sx={{ color: 'var(--text-dim)' }}>TOTAL UPDATES</Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--text-main)', fontFamily: 'monospace' }}>
                         {s.total_updates}
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" sx={{ color: '#6b7280' }}>CHI-SQUARED REJECTIONS</Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--text-dim)' }}>CHI-SQUARED REJECTIONS</Typography>
                       <Typography variant="caption" sx={{ color: s.total_rejections > 5 ? '#f59e0b' : '#10b981', fontWeight: 700, fontFamily: 'monospace' }}>
                         {s.total_rejections}
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" sx={{ color: '#6b7280' }}>LAST NIS VALUE</Typography>
-                      <Typography variant="caption" sx={{ color: '#94a3b8', fontFamily: 'monospace' }}>
+                      <Typography variant="caption" sx={{ color: 'var(--text-dim)' }}>LAST NIS VALUE</Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--text-sub)', fontFamily: 'monospace' }}>
                         {s.last_nis.toFixed(2)}
                       </Typography>
                     </Box>
@@ -133,14 +133,14 @@ export const SensorDiagnostics: React.FC = () => {
       </Grid>
 
       {/* Proving Ground Fault Injection Panel */}
-      <Paper sx={{ p: 3, bgcolor: '#111827', borderRadius: 2, border: '1px solid #1f2937' }}>
+      <Paper sx={{ p: 3, bgcolor: 'var(--surface-card)', borderRadius: 2, border: '1px solid #1f2937' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
           <Zap size={22} color="#f59e0b" />
-          <Typography variant="h6" sx={{ fontWeight: 800, color: '#f3f4f6' }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
             PROVING GROUND STRESS & FAULT INJECTION CONTROLLER
           </Typography>
         </Box>
-        <Typography variant="body2" sx={{ color: '#9ca3af', mb: 3 }}>
+        <Typography variant="body2" sx={{ color: 'var(--text-sub)', mb: 3 }}>
           Dynamically inject hardware failure modes into the real-time simulation loop to verify fail-operational Kalman filter convergence.
         </Typography>
 
@@ -175,7 +175,7 @@ export const SensorDiagnostics: React.FC = () => {
           </Grid>
 
           <Grid item xs={12} sm={6} md={3}>
-            <Typography variant="caption" sx={{ color: '#9ca3af', display: 'block', mb: 1 }}>
+            <Typography variant="caption" sx={{ color: 'var(--text-sub)', display: 'block', mb: 1 }}>
               DURATION: {injectForm.duration_sec} SECONDS
             </Typography>
             <Slider
@@ -194,7 +194,7 @@ export const SensorDiagnostics: React.FC = () => {
               variant="contained"
               startIcon={<Zap size={18} />}
               onClick={handleInject}
-              sx={{ bgcolor: '#f59e0b', color: '#0f172a', fontWeight: 800, height: 52 }}
+              sx={{ bgcolor: '#f59e0b', color: 'var(--surface-subtle)', fontWeight: 800, height: 52 }}
             >
               Trigger Failure Mode
             </Button>

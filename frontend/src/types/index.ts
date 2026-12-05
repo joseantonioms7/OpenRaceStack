@@ -67,6 +67,8 @@ export interface TelemetryFrame {
   circuit: string;
   session_id: string | null;
   vehicle_id: string;
+  active_controller?: string;
+  is_paused?: boolean;
   pose: Pose;
   twist: Twist;
   dynamics: VehicleDynamics;
@@ -75,6 +77,12 @@ export interface TelemetryFrame {
   frenet: FrenetCoordinates;
   estop_active: boolean;
   lookahead_waypoints: [number, number][];
+}
+
+export interface ControllerOption {
+  id: string;
+  name: string;
+  category: string;
 }
 
 export interface Vehicle {

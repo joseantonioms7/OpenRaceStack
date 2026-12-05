@@ -78,6 +78,15 @@ export const api = {
     method: 'POST',
   }),
   getSafetyEvents: () => fetchJson<{ total_events: number; estop_active: boolean; events: any[] }>('/monitoring/safety-events'),
+  getControllers: () => fetchJson<{ active_controller: string; is_paused: boolean; controllers: { id: string; name: string; category: string }[] }>('/monitoring/controllers'),
+  selectController: (controller: string) => fetchJson<{ status: string; active_controller: string }>('/monitoring/controller', {
+    method: 'POST',
+    body: JSON.stringify({ controller }),
+  }),
+  controlSimulation: (action: 'pause' | 'resume') => fetchJson<{ status: string; is_paused: boolean }>('/monitoring/simulation', {
+    method: 'POST',
+    body: JSON.stringify({ action }),
+  }),
 
   // Analytics & Navigation Quality
   getAnalyticsSummary: (max_points = 150) => fetchJson<any>(`/analytics/summary?max_points=${max_points}`),

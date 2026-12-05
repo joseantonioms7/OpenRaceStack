@@ -1,0 +1,41 @@
+# OpenRaceStack Vehicle Configuration: Dallara AV-21 Indy Autonomous Challenge
+vehicle:
+  vehicle_name: "av21"
+  is_illustrative: false
+  provenance_source: "Indy Autonomous Challenge Dallara AV-21 Technical Specification"
+
+  # Mass and Inertia
+  mass: 750.0                # Total vehicle dry mass (kg)
+  Iz: 850.0                  # Yaw moment of inertia around CG (kg*m^2)
+  h_cg: 0.30                 # Center of gravity height above ground (m)
+
+  # Wheelbase and Axle Geometry
+  wheelbase: 2.97            # Wheelbase L = lf + lr (m)
+  lf: 1.55                   # Distance from CG to front axle (m)
+  lr: 1.42                   # Distance from CG to rear axle (m)
+  track_width: 1.60          # Average axle track width (m)
+  track_width_front: 1.60    # Front axle track width (m)
+  track_width_rear: 1.58     # Rear axle track width (m)
+  wheel_radius: 0.32         # Rolling wheel radius (m)
+
+  # Aerodynamics & Rolling Resistance
+  drag_coeff: 0.92           # Aerodynamic drag coefficient Cd
+  frontal_area: 1.45         # Frontal cross-sectional area (m^2)
+  downforce_coeff: 2.85      # High-downforce aerodynamic package Cl
+  air_density: 1.225         # Air density (kg/m^3)
+  rolling_resistance: 0.015  # Rolling resistance coefficient Crr
+
+  # Steering Actuation Constraints
+  max_steering_angle: 0.2617993877991494 # Max steering angle 15 deg (rad)
+  max_steering_rate: 0.7853981633974483  # Max steering angular rate 45 deg/s (rad/s)
+
+  # Acceleration & Braking Constraints
+  max_accel: 12.0            # Max longitudinal traction acceleration (m/s^2)
+  max_decel: -25.0           # Max longitudinal braking deceleration (m/s^2)
+
+  # Tire Mechanical Parameters
+  tire_c_alpha_f: 38000.0    # Front tire cornering stiffness (N/rad)
+  tire_c_alpha_r: 42000.0    # Rear tire cornering stiffness (N/rad)
+  tire_mu: 1.6               # Racing slick friction coefficient
+  max_velocity: 90.0         # Maximum longitudinal speed (m/s)
+  default_model_fidelity: "dynamic"

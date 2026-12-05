@@ -7,6 +7,7 @@ with steering slew-rate limiting, dynamic front-axle projection, and speed track
 """
 
 import math
+import time
 from dataclasses import dataclass
 
 import numpy as np
@@ -37,6 +38,8 @@ class StanleyCommand:
     front_axle_x: float
     front_axle_y: float
     is_saturated: bool = False
+    target_velocity_mps: float = 0.0
+    solve_time_ms: float = 0.0
 
 
 class StanleyController:
@@ -49,6 +52,13 @@ class StanleyController:
         self.wheelbase = float(wheelbase_m)
         self._prev_steer = 0.0
 
+    @property
+    def controller_name(self) -> str:
+        return "stanley"
+
+    def reset(self) -> None:
+        self._prev_steer = 0.0
+
     def compute_control(
         self,
         vehicle_x: float,
@@ -58,6 +68,7 @@ class StanleyController:
         reference_path: np.ndarray,
         reference_headings: np.ndarray | None = None,
         reference_velocities: np.ndarray | None = None,
+        reference_curvatures: np.ndarray | None = None,
         dt: float = 0.05,
     ) -> StanleyCommand:
         """
@@ -70,11 +81,13 @@ class StanleyController:
             reference_path: Array of shape (N, 2) defining track waypoints [x, y].
             reference_headings: Optional array of shape (N,) reference headings.
             reference_velocities: Optional array of shape (N,) target speeds.
+            reference_curvatures: Optional array of shape (N,) path curvatures.
             dt: Control sampling step (s).
 
         Returns:
             StanleyCommand containing actuator commands and tracking errors.
         """
+        t0 = time.perf_counter()
         ref = np.asarray(reference_path, dtype=np.float64)
         if len(ref) < 2:
             raise ValueError("Reference path must contain at least 2 waypoints.")
@@ -134,6 +147,8 @@ class StanleyController:
         accel_raw = self.config.k_v * (target_v - vehicle_v)
         accel_cmd = float(np.clip(accel_raw, self.config.max_decel_mps2, self.config.max_accel_mps2))
 
+        solve_time_ms = (time.perf_counter() - t0) * 1000.0
+
         return StanleyCommand(
             steering_angle_rad=steer_sat,
             acceleration_mps2=accel_cmd,
@@ -142,4 +157,6 @@ class StanleyController:
             front_axle_x=float(fx),
             front_axle_y=float(fy),
             is_saturated=is_saturated,
+            target_velocity_mps=target_v,
+            solve_time_ms=solve_time_ms,
         )

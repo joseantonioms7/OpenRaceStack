@@ -391,11 +391,16 @@ ws.onmessage = (event) => {
 
 ## 🧪 Automated Testing & CI Verification
 
-ApexPathAI & OpenRaceStack maintain **100% test pass rates** across all 23 test suites and 111 unit & integration tests:
+ApexPathAI & OpenRaceStack maintain **100% test pass rates** across all 29 test suites and **171 unit & integration tests** (including full 8-stage closed-loop v2.0 verification across F1TENTH, RoboRacer, Go-Kart, and Dallara AV-21 platforms, 7 tracking controllers, trajectory planners, and cross-platform system identification):
 
 ```bash
 # Execute full Pytest test matrix
 pytest tests/ -v
+
+# Run cross-platform vehicle dynamics & adaptation benchmarks
+python scripts/benchmark_vehicles.py
+python scripts/reproducible_adaptation_experiment.py
+python examples/08_racing_intelligence_benchmarks.py
 ```
 
 ```text

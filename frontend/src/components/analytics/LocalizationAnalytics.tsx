@@ -40,10 +40,10 @@ export const LocalizationAnalytics: React.FC = () => {
   return (
     <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Box>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#f3f4f6' }}>
+        <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
           LOCALIZATION ACCURACY & CONVERGENCE ANALYTICS
         </Typography>
-        <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+        <Typography variant="body2" sx={{ color: 'var(--text-sub)' }}>
           Continuous evaluation of Euclidean position errors, 3-sigma covariance containment, and dual-stack Kalman filtering.
         </Typography>
       </Box>
@@ -89,17 +89,17 @@ export const LocalizationAnalytics: React.FC = () => {
       </Grid>
 
       {/* Error vs 3-Sigma Bound Chart */}
-      <Paper sx={{ p: 2.5, bgcolor: '#111827', borderRadius: 2 }}>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#f3f4f6', mb: 2 }}>
+      <Paper sx={{ p: 2.5, bgcolor: 'var(--surface-card)', borderRadius: 2 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'var(--text-main)', mb: 2 }}>
           EUCLIDEAN POSITION ERROR vs. 3σ COVARIANCE UNCERTAINTY BOUND (ALONG TRACK STATION s)
         </Typography>
         <Box sx={{ width: '100%', height: 280 }}>
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={errDist}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
-              <XAxis dataKey="station_m" stroke="#6b7280" tick={{ fontSize: 11 }} label={{ value: 'Track Station s (m)', position: 'insideBottom', offset: -5, fill: '#6b7280' }} />
-              <YAxis stroke="#6b7280" tick={{ fontSize: 11 }} label={{ value: 'Error (m)', angle: -90, position: 'insideLeft', fill: '#6b7280' }} />
-              <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: 6, color: '#f8fafc' }} />
+              <XAxis dataKey="station_m" stroke="#6b7280" tick={{ fontSize: 11 }} label={{ value: 'Track Station s (m)', position: 'insideBottom', offset: -5, fill: 'var(--text-dim)' }} />
+              <YAxis stroke="#6b7280" tick={{ fontSize: 11 }} label={{ value: 'Error (m)', angle: -90, position: 'insideLeft', fill: 'var(--text-dim)' }} />
+              <Tooltip contentStyle={{ backgroundColor: 'var(--surface-subtle)', borderColor: '#334155', borderRadius: 6, color: 'var(--text-main)' }} />
               <Area type="monotone" dataKey="sigma_3_bound_m" name="3σ Covariance Envelope" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.15} />
               <Line type="monotone" dataKey="euclidean_error_m" name="Euclidean Error (m)" stroke="#06b6d4" strokeWidth={2} dot={false} />
               <Line type="monotone" dataKey="lateral_error_m" name="Lateral Error (m)" stroke="#f43f5e" strokeWidth={1.5} dot={false} />
@@ -109,8 +109,8 @@ export const LocalizationAnalytics: React.FC = () => {
       </Paper>
 
       {/* Heading Alignment Chart */}
-      <Paper sx={{ p: 2.5, bgcolor: '#111827', borderRadius: 2 }}>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#f3f4f6', mb: 2 }}>
+      <Paper sx={{ p: 2.5, bgcolor: 'var(--surface-card)', borderRadius: 2 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'var(--text-main)', mb: 2 }}>
           HEADING & ATTITUDE ERROR DISTRIBUTION (DEGREES)
         </Typography>
         <Box sx={{ width: '100%', height: 220 }}>
@@ -119,7 +119,7 @@ export const LocalizationAnalytics: React.FC = () => {
               <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
               <XAxis dataKey="station_m" stroke="#6b7280" tick={{ fontSize: 11 }} />
               <YAxis stroke="#6b7280" tick={{ fontSize: 11 }} />
-              <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: 6, color: '#f8fafc' }} />
+              <Tooltip contentStyle={{ backgroundColor: 'var(--surface-subtle)', borderColor: '#334155', borderRadius: 6, color: 'var(--text-main)' }} />
               <Line type="monotone" dataKey="heading_error_deg" name="Yaw Error (deg)" stroke="#f59e0b" strokeWidth={1.8} dot={false} />
             </LineChart>
           </ResponsiveContainer>

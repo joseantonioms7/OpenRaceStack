@@ -62,11 +62,11 @@ export const SafetyEvents: React.FC = () => {
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography variant="h5" sx={{ fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: 1 }}>
             <ShieldAlert size={24} color={estopActive ? '#ef4444' : '#10b981'} />
             Safety Events & Disengagement Log
           </Typography>
-          <Typography variant="body2" sx={{ color: '#94a3b8', mt: 0.5 }}>
+          <Typography variant="body2" sx={{ color: 'var(--text-sub)', mt: 0.5 }}>
             Real-time supervisor logging emergency stops, geofence track boundary incursions, and Kalman divergence alerts.
           </Typography>
         </Box>
@@ -76,7 +76,7 @@ export const SafetyEvents: React.FC = () => {
             size="small"
             startIcon={<RefreshCw size={14} />}
             onClick={fetchSafetyStatus}
-            sx={{ borderColor: '#334155', color: '#94a3b8' }}
+            sx={{ borderColor: '#334155', color: 'var(--text-sub)' }}
           >
             Refresh
           </Button>
@@ -103,7 +103,7 @@ export const SafetyEvents: React.FC = () => {
         </Alert>
       )}
 
-      {loading && <LinearProgress sx={{ mb: 2, bgcolor: '#1e293b', '& .MuiLinearProgress-bar': { bgcolor: '#06b6d4' } }} />}
+      {loading && <LinearProgress sx={{ mb: 2, bgcolor: 'var(--surface-subtle)', '& .MuiLinearProgress-bar': { bgcolor: '#06b6d4' } }} />}
 
       {/* Metric Cards */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
@@ -142,34 +142,34 @@ export const SafetyEvents: React.FC = () => {
       </Grid>
 
       {/* Safety Events Table */}
-      <Card sx={{ bgcolor: '#0f172a', border: '1px solid #1e293b', mb: 3 }}>
+      <Card sx={{ bgcolor: 'var(--surface-subtle)', border: '1px solid #1e293b', mb: 3 }}>
         <CardContent>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#f8fafc', mb: 2 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'var(--text-main)', mb: 2 }}>
             Supervisor Audit Log
           </Typography>
           <TableContainer>
             <Table size="small">
               <TableHead>
-                <TableRow sx={{ bgcolor: '#1e293b' }}>
-                  <TableCell sx={{ color: '#94a3b8', fontWeight: 600 }}>ID</TableCell>
-                  <TableCell sx={{ color: '#94a3b8', fontWeight: 600 }}>Severity</TableCell>
-                  <TableCell sx={{ color: '#94a3b8', fontWeight: 600 }}>Event Type</TableCell>
-                  <TableCell sx={{ color: '#94a3b8', fontWeight: 600 }}>Station (m)</TableCell>
-                  <TableCell sx={{ color: '#94a3b8', fontWeight: 600 }}>Description</TableCell>
-                  <TableCell sx={{ color: '#94a3b8', fontWeight: 600 }}>Autonomous Mitigation</TableCell>
+                <TableRow sx={{ bgcolor: 'var(--surface-subtle)' }}>
+                  <TableCell sx={{ color: 'var(--text-sub)', fontWeight: 600 }}>ID</TableCell>
+                  <TableCell sx={{ color: 'var(--text-sub)', fontWeight: 600 }}>Severity</TableCell>
+                  <TableCell sx={{ color: 'var(--text-sub)', fontWeight: 600 }}>Event Type</TableCell>
+                  <TableCell sx={{ color: 'var(--text-sub)', fontWeight: 600 }}>Station (m)</TableCell>
+                  <TableCell sx={{ color: 'var(--text-sub)', fontWeight: 600 }}>Description</TableCell>
+                  <TableCell sx={{ color: 'var(--text-sub)', fontWeight: 600 }}>Autonomous Mitigation</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {events.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} sx={{ color: '#64748b', textAlign: 'center', py: 3 }}>
+                    <TableCell colSpan={6} sx={{ color: 'var(--text-dim)', textAlign: 'center', py: 3 }}>
                       No safety events recorded. Proving ground telemetry running nominally.
                     </TableCell>
                   </TableRow>
                 ) : (
                   events.map((evt) => (
                     <TableRow key={evt.id} sx={{ '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' } }}>
-                      <TableCell sx={{ color: '#64748b', fontFamily: 'monospace' }}>{evt.id}</TableCell>
+                      <TableCell sx={{ color: 'var(--text-dim)', fontFamily: 'monospace' }}>{evt.id}</TableCell>
                       <TableCell>
                         <Chip
                           size="small"
@@ -191,9 +191,9 @@ export const SafetyEvents: React.FC = () => {
                           }}
                         />
                       </TableCell>
-                      <TableCell sx={{ color: '#f8fafc', fontWeight: 600, fontSize: '0.85rem' }}>{evt.event_type}</TableCell>
+                      <TableCell sx={{ color: 'var(--text-main)', fontWeight: 600, fontSize: '0.85rem' }}>{evt.event_type}</TableCell>
                       <TableCell sx={{ color: '#06b6d4', fontFamily: 'monospace' }}>{evt.station_m} m</TableCell>
-                      <TableCell sx={{ color: '#94a3b8' }}>{evt.description}</TableCell>
+                      <TableCell sx={{ color: 'var(--text-sub)' }}>{evt.description}</TableCell>
                       <TableCell sx={{ color: '#cbd5e1', fontSize: '0.85rem' }}>{evt.mitigation}</TableCell>
                     </TableRow>
                   ))
@@ -205,13 +205,13 @@ export const SafetyEvents: React.FC = () => {
       </Card>
 
       {/* Safety Policy Card */}
-      <Card sx={{ bgcolor: '#0f172a', border: '1px solid #1e293b' }}>
+      <Card sx={{ bgcolor: 'var(--surface-subtle)', border: '1px solid #1e293b' }}>
         <CardContent>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#f8fafc', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'var(--text-main)', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
             <CheckCircle size={18} color="#10b981" />
             ISO 21448 (SOTIF) & ASIL-D Physical Proving Ground Compliance Notice
           </Typography>
-          <Typography variant="body2" sx={{ color: '#94a3b8', lineHeight: 1.6 }}>
+          <Typography variant="body2" sx={{ color: 'var(--text-sub)', lineHeight: 1.6 }}>
             Software emergency stop commands operate via WebSocket and REST APIs to disengage autonomous actuation. In physical test track testing, vehicle hardware must incorporate an independent, hard-wired remote wireless E-STOP receiver cutting 48V/12V traction battery power directly to the motor controller independently of the computing platform.
           </Typography>
         </CardContent>

@@ -65,10 +65,10 @@ export const VehicleCatalog: React.FC<VehicleCatalogProps> = ({ onVehicleSelecte
     <Box sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#f3f4f6' }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
             AUTONOMOUS VEHICLE FLEET MANAGEMENT
           </Typography>
-          <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+          <Typography variant="body2" sx={{ color: 'var(--text-sub)' }}>
             Configure vehicle kinematic parameters, sensor boresight extrinsics, and autonomous test platforms.
           </Typography>
         </Box>
@@ -76,7 +76,7 @@ export const VehicleCatalog: React.FC<VehicleCatalogProps> = ({ onVehicleSelecte
           variant="contained"
           startIcon={<Plus size={18} />}
           onClick={() => setOpenModal(true)}
-          sx={{ bgcolor: '#06b6d4', color: '#0f172a', fontWeight: 700 }}
+          sx={{ bgcolor: '#06b6d4', color: 'var(--surface-subtle)', fontWeight: 700 }}
         >
           Add Vehicle Platform
         </Button>
@@ -87,7 +87,7 @@ export const VehicleCatalog: React.FC<VehicleCatalogProps> = ({ onVehicleSelecte
           <Grid item xs={12} md={6} lg={4} key={v.id}>
             <Card
               sx={{
-                bgcolor: '#111827',
+                bgcolor: 'var(--surface-card)',
                 border: '1px solid #1f2937',
                 borderRadius: 2,
                 transition: 'all 0.2s',
@@ -97,39 +97,39 @@ export const VehicleCatalog: React.FC<VehicleCatalogProps> = ({ onVehicleSelecte
               <CardContent sx={{ p: 2.5 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
                   <Box>
-                    <Typography variant="h6" sx={{ fontWeight: 700, color: '#f9fafb' }}>
+                    <Typography variant="h6" sx={{ fontWeight: 700, color: 'var(--text-main)' }}>
                       {v.name}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#6b7280', fontFamily: 'monospace' }}>
+                    <Typography variant="caption" sx={{ color: 'var(--text-dim)', fontFamily: 'monospace' }}>
                       ID: {v.id}
                     </Typography>
                   </Box>
                   <Chip
                     label={v.vehicle_type}
                     size="small"
-                    sx={{ bgcolor: '#1e293b', color: '#06b6d4', fontWeight: 700, fontSize: '0.7rem' }}
+                    sx={{ bgcolor: 'var(--surface-subtle)', color: '#06b6d4', fontWeight: 700, fontSize: '0.7rem' }}
                   />
                 </Box>
 
                 {/* Specs Grid */}
-                <Box sx={{ bgcolor: '#0b0f19', p: 1.5, borderRadius: 1.5, my: 2, border: '1px solid #1f2937' }}>
+                <Box sx={{ bgcolor: 'var(--surface-canvas)', p: 1.5, borderRadius: 1.5, my: 2, border: '1px solid #1f2937' }}>
                   <Grid container spacing={1}>
                     <Grid item xs={6}>
-                      <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>WHEELBASE</Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--text-dim)', display: 'block' }}>WHEELBASE</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 700, fontFamily: 'monospace' }}>{v.wheelbase_m} m</Typography>
                     </Grid>
                     <Grid item xs={6}>
-                      <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>MASS</Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--text-dim)', display: 'block' }}>MASS</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 700, fontFamily: 'monospace' }}>{v.mass_kg} kg</Typography>
                     </Grid>
                     <Grid item xs={6}>
-                      <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>MAX STEERING</Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--text-dim)', display: 'block' }}>MAX STEERING</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 700, fontFamily: 'monospace' }}>
                         {(v.max_steering_rad * (180 / Math.PI)).toFixed(1)}°
                       </Typography>
                     </Grid>
                     <Grid item xs={6}>
-                      <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>TOP SPEED</Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--text-dim)', display: 'block' }}>TOP SPEED</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 700, fontFamily: 'monospace' }}>
                         {(v.max_speed_mps * 3.6).toFixed(0)} km/h
                       </Typography>
@@ -148,7 +148,7 @@ export const VehicleCatalog: React.FC<VehicleCatalogProps> = ({ onVehicleSelecte
                   >
                     Set Active
                   </Button>
-                  <IconButton size="small" onClick={() => handleDelete(v.id)} sx={{ color: '#64748b', '&:hover': { color: '#ef4444' } }}>
+                  <IconButton size="small" onClick={() => handleDelete(v.id)} sx={{ color: 'var(--text-dim)', '&:hover': { color: '#ef4444' } }}>
                     <Trash2 size={16} />
                   </IconButton>
                 </Box>
@@ -160,10 +160,10 @@ export const VehicleCatalog: React.FC<VehicleCatalogProps> = ({ onVehicleSelecte
 
       {/* Add Vehicle Modal */}
       <Dialog open={openModal} onClose={() => setOpenModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ bgcolor: '#111827', color: '#f3f4f6', fontWeight: 700 }}>
+        <DialogTitle sx={{ bgcolor: 'var(--surface-card)', color: 'var(--text-main)', fontWeight: 700 }}>
           Register New Autonomous Platform
         </DialogTitle>
-        <DialogContent sx={{ bgcolor: '#111827', display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
+        <DialogContent sx={{ bgcolor: 'var(--surface-card)', display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
           <TextField
             label="Vehicle ID (Slug)"
             fullWidth
@@ -200,9 +200,9 @@ export const VehicleCatalog: React.FC<VehicleCatalogProps> = ({ onVehicleSelecte
             onChange={(e) => setNewVehicle({ ...newVehicle, max_speed_mps: parseFloat(e.target.value) || 20.0 })}
           />
         </DialogContent>
-        <DialogActions sx={{ bgcolor: '#111827', p: 2 }}>
-          <Button onClick={() => setOpenModal(false)} sx={{ color: '#9ca3af' }}>Cancel</Button>
-          <Button onClick={handleCreate} variant="contained" sx={{ bgcolor: '#06b6d4', color: '#0f172a', fontWeight: 700 }}>
+        <DialogActions sx={{ bgcolor: 'var(--surface-card)', p: 2 }}>
+          <Button onClick={() => setOpenModal(false)} sx={{ color: 'var(--text-sub)' }}>Cancel</Button>
+          <Button onClick={handleCreate} variant="contained" sx={{ bgcolor: '#06b6d4', color: 'var(--surface-subtle)', fontWeight: 700 }}>
             Create Vehicle
           </Button>
         </DialogActions>

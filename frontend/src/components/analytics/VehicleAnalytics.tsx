@@ -45,10 +45,10 @@ export const VehicleAnalytics: React.FC = () => {
   return (
     <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Box>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#f3f4f6' }}>
+        <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
           VEHICLE DYNAMICS & ACTUATION PERFORMANCE
         </Typography>
-        <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+        <Typography variant="body2" sx={{ color: 'var(--text-sub)' }}>
           Longitudinal speed profile tracking, lateral acceleration g-force friction circle (GG diagram), and MPC saturation.
         </Typography>
       </Box>
@@ -97,8 +97,8 @@ export const VehicleAnalytics: React.FC = () => {
       <Grid container spacing={3}>
         {/* Actual vs Target Speed Profile */}
         <Grid item xs={12} lg={8}>
-          <Paper sx={{ p: 2.5, bgcolor: '#111827', borderRadius: 2 }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#f3f4f6', mb: 2 }}>
+          <Paper sx={{ p: 2.5, bgcolor: 'var(--surface-card)', borderRadius: 2 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'var(--text-main)', mb: 2 }}>
               SPEED PROFILE TRACKING (ACTUAL vs. OPTIMAL RACELINE TARGET)
             </Typography>
             <Box sx={{ width: '100%', height: 280 }}>
@@ -107,7 +107,7 @@ export const VehicleAnalytics: React.FC = () => {
                   <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
                   <XAxis dataKey="timestamp" stroke="#6b7280" tick={{ fontSize: 11 }} />
                   <YAxis stroke="#6b7280" tick={{ fontSize: 11 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: 6, color: '#f8fafc' }} />
+                  <Tooltip contentStyle={{ backgroundColor: 'var(--surface-subtle)', borderColor: '#334155', borderRadius: 6, color: 'var(--text-main)' }} />
                   <Line type="monotone" dataKey="v_actual_mps" name="Actual Speed (m/s)" stroke="#06b6d4" strokeWidth={2} dot={false} />
                   <Line type="monotone" dataKey="v_target_mps" name="Optimal Target (m/s)" stroke="#3b82f6" strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
                 </LineChart>
@@ -118,11 +118,11 @@ export const VehicleAnalytics: React.FC = () => {
 
         {/* Friction Circle (GG Diagram) */}
         <Grid item xs={12} lg={4}>
-          <Paper sx={{ p: 2.5, bgcolor: '#111827', borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#f3f4f6', mb: 1 }}>
+          <Paper sx={{ p: 2.5, bgcolor: 'var(--surface-card)', borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'var(--text-main)', mb: 1 }}>
               FRICTION CIRCLE (GG DIAGRAM)
             </Typography>
-            <Typography variant="caption" sx={{ color: '#6b7280', display: 'block', mb: 2 }}>
+            <Typography variant="caption" sx={{ color: 'var(--text-dim)', display: 'block', mb: 2 }}>
               Lateral (ay) vs. Longitudinal (ax) acceleration g-forces
             </Typography>
             <Box sx={{ width: '100%', height: 260, flex: 1 }}>
@@ -132,7 +132,7 @@ export const VehicleAnalytics: React.FC = () => {
                   <XAxis type="number" dataKey="ay" name="Lateral (g)" domain={[-1.5, 1.5]} stroke="#6b7280" tick={{ fontSize: 10 }} />
                   <YAxis type="number" dataKey="ax" name="Longitudinal (g)" domain={[-1.5, 1.5]} stroke="#6b7280" tick={{ fontSize: 10 }} />
                   <ZAxis range={[25, 25]} />
-                  <Tooltip cursor={{ strokeDasharray: '3 3' }} contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: 6 }} />
+                  <Tooltip cursor={{ strokeDasharray: '3 3' }} contentStyle={{ backgroundColor: 'var(--surface-subtle)', borderColor: '#334155', borderRadius: 6 }} />
                   <Scatter name="G-Forces" data={ggPoints} fill="#10b981" fillOpacity={0.6} />
                 </ScatterChart>
               </ResponsiveContainer>

@@ -18,23 +18,39 @@ from ..core.redis import broker
 
 # Import core algorithms from package
 try:
+    from Localization.core.adaptive_mpc import AdaptiveMPCConfig, AdaptiveMPCController
+    from Localization.core.dynamics import DynamicBicycleModel, VehicleParameterManager
     from Localization.core.eskf_3d import ErrorStateKalmanFilter3D
+    from Localization.core.frenet_mpc import FrenetMPCConfig, FrenetMPCController
     from Localization.core.fusion_engine import MultiSensorFusionEngine
+    from Localization.core.lqr import LQRController
     from Localization.core.map_manager import MapManager
     from Localization.core.mpc_controller import ModelPredictiveController
+    from Localization.core.nmpc import NMPCConfig, NonlinearMPCController
+    from Localization.core.pid import PIDController
+    from Localization.core.pure_pursuit import PurePursuitConfig, PurePursuitController
     from Localization.core.sensor_interface import GNSSMeasurement
     from Localization.core.session_orchestrator import SessionOrchestrator
+    from Localization.core.stanley import StanleyController
     from Localization.core.stress_replay_engine import StressReplayEngine
     from Localization.utils.track_loader import TrackLoader
 except ImportError:
+    from core.adaptive_mpc import AdaptiveMPCConfig, AdaptiveMPCController  # type: ignore
+    from core.dynamics import DynamicBicycleModel, VehicleParameterManager  # type: ignore
     from core.eskf_3d import ErrorStateKalmanFilter3D  # type: ignore
+    from core.frenet_mpc import FrenetMPCConfig, FrenetMPCController  # type: ignore
     from core.fusion_engine import MultiSensorFusionEngine  # type: ignore
+    from core.lqr import LQRController  # type: ignore
     from core.map_manager import MapManager  # type: ignore
     from core.mpc_controller import ModelPredictiveController  # type: ignore
+    from core.nmpc import NMPCConfig, NonlinearMPCController  # type: ignore
+    from core.pid import PIDController  # type: ignore
+    from core.pure_pursuit import PurePursuitConfig, PurePursuitController  # type: ignore
     from core.sensor_interface import GNSSMeasurement  # type: ignore
     from core.session_orchestrator import (  # type: ignore
         SessionOrchestrator,
     )
+    from core.stanley import StanleyController  # type: ignore
     from core.stress_replay_engine import (  # type: ignore
         StressReplayEngine,
     )
@@ -53,10 +69,14 @@ class SimulationService:
         self.active_vehicle_id = settings.DEFAULT_VEHICLE_ID
         
         # State estimation & control stacks
+        self.param_manager = VehicleParameterManager()
+        self.vehicle_params = self.param_manager.get("f1tenth")
+        self.dynamics_model: DynamicBicycleModel = DynamicBicycleModel(params=self.vehicle_params)
+        self.active_controller_name: str = "mpc"
         self.map_mgr: MapManager | None = None
         self.fusion: MultiSensorFusionEngine | None = None
         self.eskf: ErrorStateKalmanFilter3D | None = None
-        self.mpc: ModelPredictiveController | None = None
+        self.mpc: Any = None
         self.orchestrator = SessionOrchestrator()
         self.stress_engine = StressReplayEngine(datasets_dir=settings.DATASETS_DIR)
         
@@ -144,9 +164,44 @@ class SimulationService:
 
     def select_vehicle(self, vehicle_id: str, wheelbase_m: float = 0.33) -> bool:
         self.active_vehicle_id = vehicle_id
-        if self.mpc:
+        preset_key = "av21" if "av21" in vehicle_id.lower() else ("roboracer" if "roboracer" in vehicle_id.lower() else "f1tenth")
+        self.vehicle_params = self.param_manager.get(preset_key)
+        self.dynamics_model = DynamicBicycleModel(params=self.vehicle_params)
+        if self.mpc and hasattr(self.mpc, "wheelbase_m"):
             self.mpc.wheelbase_m = wheelbase_m
-        logger.info("Vehicle switched to '%s' (wheelbase: %.2f m).", vehicle_id, wheelbase_m)
+        logger.info("Vehicle switched to '%s' (preset: %s, wheelbase: %.2f m).", vehicle_id, preset_key, wheelbase_m)
+        return True
+
+    def select_controller(self, controller_type: str) -> bool:
+        """Dynamically switches the active trajectory tracking controller."""
+        ctype = controller_type.lower()
+        if ctype == "pid":
+            self.mpc = PIDController(params=self.vehicle_params)
+        elif ctype == "pure_pursuit":
+            self.mpc = PurePursuitController(config=PurePursuitConfig(wheelbase_m=self.vehicle_params.wheelbase))
+        elif ctype == "stanley":
+            self.mpc = StanleyController(wheelbase_m=self.vehicle_params.wheelbase)
+        elif ctype == "lqr":
+            self.mpc = LQRController(params=self.vehicle_params)
+        elif ctype == "frenet_mpc":
+            self.mpc = FrenetMPCController(
+                config=FrenetMPCConfig(wheelbase_m=self.vehicle_params.wheelbase, horizon_steps=8, dt=self.dt)
+            )
+        elif ctype == "nmpc":
+            self.mpc = NonlinearMPCController(
+                config=NMPCConfig(horizon_steps=6, dt=self.dt, max_iter=12),
+                params=self.vehicle_params,
+            )
+        elif ctype == "adaptive_mpc":
+            self.mpc = AdaptiveMPCController(
+                config=AdaptiveMPCConfig(wheelbase_m=self.vehicle_params.wheelbase, horizon_steps=8, dt=self.dt),
+                params=self.vehicle_params,
+            )
+        else:
+            self.mpc = ModelPredictiveController(wheelbase_m=self.vehicle_params.wheelbase, horizon_steps=15, dt=self.dt)
+            ctype = "mpc"
+        self.active_controller_name = ctype
+        logger.info("Active controller switched to '%s'.", ctype)
         return True
 
     def set_estop(self, active: bool) -> bool:
@@ -305,6 +360,8 @@ class SimulationService:
             "circuit": self.active_track_name,
             "session_id": self.orchestrator.active_session.session_id if self.orchestrator.active_session else None,
             "vehicle_id": self.active_vehicle_id,
+            "active_controller": self.active_controller_name,
+            "is_paused": self.is_paused,
             "pose": {
                 "x": round(x_est, 3),
                 "y": round(y_est, 3),
@@ -318,21 +375,21 @@ class SimulationService:
             },
             "dynamics": {
                 "speed_kph": round(v_est * 3.6, 1),
-                "accel_mps2": round(mpc_cmd.acceleration_mps2, 2),
+                "accel_mps2": round(float(getattr(mpc_cmd, "acceleration_mps2", 0.0)), 2),
                 "lat_accel_g": round(abs(v_est * float(self.fusion.ekf.x[4, 0])) / 9.81, 2),
                 "heading_error_deg": round(yaw_err_deg, 2),
                 "position_error_m": round(pos_err, 3),
             },
             "actuation": {
-                "steering_angle_rad": round(mpc_cmd.steering_angle_rad, 4),
-                "steering_angle_deg": round(math.degrees(mpc_cmd.steering_angle_rad), 2),
-                "acceleration_mps2": round(mpc_cmd.acceleration_mps2, 2),
-                "target_velocity_mps": round(mpc_cmd.target_velocity_mps, 2),
-                "cross_track_error_m": round(mpc_cmd.cross_track_error_m, 3),
-                "heading_error_rad": round(mpc_cmd.heading_error_rad, 4),
-                "is_saturated_steering": mpc_cmd.is_saturated_steering,
-                "is_saturated_accel": mpc_cmd.is_saturated_accel,
-                "solve_time_ms": round(mpc_cmd.solve_time_ms, 2),
+                "steering_angle_rad": round(float(getattr(mpc_cmd, "steering_angle_rad", 0.0)), 4),
+                "steering_angle_deg": round(math.degrees(float(getattr(mpc_cmd, "steering_angle_rad", 0.0))), 2),
+                "acceleration_mps2": round(float(getattr(mpc_cmd, "acceleration_mps2", 0.0)), 2),
+                "target_velocity_mps": round(float(getattr(mpc_cmd, "target_velocity_mps", v_est)), 2),
+                "cross_track_error_m": round(float(getattr(mpc_cmd, "cross_track_error_m", 0.0)), 3),
+                "heading_error_rad": round(float(getattr(mpc_cmd, "heading_error_rad", 0.0)), 4),
+                "is_saturated_steering": bool(getattr(mpc_cmd, "is_saturated_steering", getattr(mpc_cmd, "is_saturated", False))),
+                "is_saturated_accel": bool(getattr(mpc_cmd, "is_saturated_accel", False)),
+                "solve_time_ms": round(float(getattr(mpc_cmd, "solve_time_ms", 0.0)), 2),
             },
             "diagnostics": {
                 "active_primary_source": snap["active_source"],

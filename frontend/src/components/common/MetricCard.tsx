@@ -1,11 +1,14 @@
 import React from 'react';
-import { Card, CardContent, Typography, Box } from '@mui/material';
+import { Card, CardContent, Typography, Box, Chip, Tooltip } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { Info } from 'lucide-react';
 
 interface MetricCardProps {
   title: string;
   value: string | number;
   unit?: string;
   subtitle?: string;
+  tooltip?: string;
   status?: 'nominal' | 'warning' | 'critical' | 'info';
   icon?: React.ReactNode;
 }
@@ -15,73 +18,106 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   value,
   unit,
   subtitle,
+  tooltip,
   status = 'nominal',
   icon,
 }) => {
-  const getStatusColor = () => {
-    switch (status) {
-      case 'nominal':
-        return '#10b981';
-      case 'warning':
-        return '#f59e0b';
-      case 'critical':
-        return '#f43f5e';
-      default:
-        return '#06b6d4';
-    }
-  };
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
 
-  const color = getStatusColor();
+  const statusConfig = {
+    nominal: { color: theme.palette.success.main, label: 'NOMINAL' },
+    warning: { color: theme.palette.warning.main, label: 'CAUTION' },
+    critical: { color: theme.palette.error.main, label: 'ALERT' },
+    info: { color: theme.palette.primary.main, label: 'LIVE' },
+  }[status];
 
   return (
     <Card
       sx={{
-        bgcolor: '#111827',
-        border: '1px solid #1f2937',
-        borderRadius: 2,
+        bgcolor: 'background.paper',
+        borderRadius: 2.5,
         height: '100%',
         position: 'relative',
         overflow: 'hidden',
+        transition: 'transform 0.15s ease, border-color 0.15s ease',
+        '&:hover': {
+          borderColor: statusConfig.color,
+          transform: 'translateY(-1px)',
+        },
         '&::before': {
           content: '""',
           position: 'absolute',
           top: 0,
           left: 0,
           right: 0,
-          height: 3,
-          bgcolor: color,
+          height: 4,
+          bgcolor: statusConfig.color,
         },
       }}
     >
-      <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-          <Typography variant="caption" sx={{ color: '#9ca3af', fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase' }}>
-            {title}
-          </Typography>
-          {icon && <Box sx={{ color }}>{icon}</Box>}
+      <CardContent sx={{ p: 2.25, '&:last-child': { pb: 2.25 } }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.25 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 700,
+                letterSpacing: 0.6,
+                textTransform: 'uppercase',
+                fontSize: '0.73rem',
+              }}
+            >
+              {title}
+            </Typography>
+            {tooltip && (
+              <Tooltip title={tooltip} arrow>
+                <Box component="span" sx={{ display: 'inline-flex', color: 'text.secondary', cursor: 'help' }}>
+                  <Info size={13} />
+                </Box>
+              </Tooltip>
+            )}
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Chip
+              label={statusConfig.label}
+              size="small"
+              sx={{
+                height: 20,
+                fontSize: '0.64rem',
+                fontWeight: 800,
+                bgcolor: isDark ? `${statusConfig.color}22` : `${statusConfig.color}18`,
+                color: statusConfig.color,
+                border: `1px solid ${statusConfig.color}55`,
+              }}
+            />
+            {icon && <Box sx={{ color: statusConfig.color, display: 'flex' }}>{icon}</Box>}
+          </Box>
         </Box>
 
-        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.8, my: 0.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.9, my: 0.75 }}>
           <Typography
-            variant="h4"
+            variant="h3"
             sx={{
               fontWeight: 800,
-              fontFamily: '"JetBrains Mono", monospace',
-              color: '#f9fafb',
-              lineHeight: 1,
+              fontFamily: '"JetBrains Mono", "Consolas", monospace',
+              color: 'text.primary',
+              lineHeight: 1.05,
+              fontSize: { xs: '1.75rem', sm: '2.05rem' },
             }}
           >
             {value}
           </Typography>
           {unit && (
-            <Typography variant="body2" sx={{ color: '#6b7280', fontWeight: 600 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 700 }}>
               {unit}
             </Typography>
           )}
         </Box>
 
         {subtitle && (
-          <Typography variant="caption" sx={{ color: '#6b7280', display: 'block', mt: 0.5 }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.75, fontSize: '0.78rem' }}>
             {subtitle}
           </Typography>
         )}

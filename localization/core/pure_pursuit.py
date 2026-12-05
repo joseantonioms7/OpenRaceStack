@@ -134,6 +134,10 @@ class PurePursuitController:
 
         return target_point, nearest_idx, cte, tangent_heading
 
+    @property
+    def controller_name(self) -> str:
+        return "pure_pursuit"
+
     def compute_control(
         self,
         vehicle_x: float,
@@ -142,6 +146,8 @@ class PurePursuitController:
         vehicle_v: float,
         reference_path: np.ndarray,
         reference_velocities: np.ndarray | None = None,
+        reference_headings: np.ndarray | None = None,
+        reference_curvatures: np.ndarray | None = None,
         dt: float = 0.05,
     ) -> PurePursuitCommand:
         """

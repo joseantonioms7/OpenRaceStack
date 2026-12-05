@@ -56,10 +56,10 @@ export const CircuitList: React.FC<CircuitListProps> = ({ onCircuitSelected }) =
   return (
     <Box sx={{ p: 3 }}>
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#f3f4f6' }}>
+        <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
           PROVING GROUND CIRCUIT CATALOG (23 TRACKS)
         </Typography>
-        <Typography variant="body2" sx={{ color: '#9ca3af' }}>
+        <Typography variant="body2" sx={{ color: 'var(--text-sub)' }}>
           Centimeter-grade centerline & raceline profiles across international Grand Prix test facilities.
         </Typography>
       </Box>
@@ -73,9 +73,9 @@ export const CircuitList: React.FC<CircuitListProps> = ({ onCircuitSelected }) =
             <Grid item xs={12} sm={6} md={4} lg={3} key={c.id}>
               <Card
                 sx={{
-                  bgcolor: '#111827',
+                  bgcolor: 'var(--surface-card)',
                   border: 1,
-                  borderColor: isActive ? '#06b6d4' : '#1f2937',
+                  borderColor: isActive ? '#06b6d4' : 'var(--border-color)',
                   borderRadius: 2,
                   boxShadow: isActive ? '0 0 15px rgba(6, 182, 212, 0.2)' : 'none',
                   transition: 'all 0.2s',
@@ -84,21 +84,21 @@ export const CircuitList: React.FC<CircuitListProps> = ({ onCircuitSelected }) =
               >
                 <CardContent sx={{ p: 2 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#f9fafb' }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700, color: 'var(--text-main)' }}>
                       {c.name}
                     </Typography>
                     {isActive ? (
                       <Chip label="ACTIVE" size="small" sx={{ bgcolor: 'rgba(16, 185, 129, 0.2)', color: '#10b981', fontWeight: 800, fontSize: '0.65rem' }} />
                     ) : (
-                      <Chip label={c.country} size="small" sx={{ bgcolor: '#1e293b', color: '#94a3b8', fontSize: '0.65rem' }} />
+                      <Chip label={c.country} size="small" sx={{ bgcolor: 'var(--surface-subtle)', color: 'var(--text-sub)', fontSize: '0.65rem' }} />
                     )}
                   </Box>
 
-                  <Box sx={{ bgcolor: '#0b0f19', p: 1.2, borderRadius: 1.5, my: 1.5, border: '1px solid #1f2937' }}>
-                    <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>
+                  <Box sx={{ bgcolor: 'var(--surface-canvas)', p: 1.2, borderRadius: 1.5, my: 1.5, border: '1px solid #1f2937' }}>
+                    <Typography variant="caption" sx={{ color: 'var(--text-dim)', display: 'block' }}>
                       LENGTH: <strong style={{ color: '#e5e7eb', fontFamily: 'monospace' }}>{c.length_m} m</strong>
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#6b7280', display: 'block' }}>
+                    <Typography variant="caption" sx={{ color: 'var(--text-dim)', display: 'block' }}>
                       WAYPOINTS: <strong style={{ color: '#e5e7eb', fontFamily: 'monospace' }}>{c.waypoints_count}</strong>
                     </Typography>
                   </Box>
@@ -112,7 +112,7 @@ export const CircuitList: React.FC<CircuitListProps> = ({ onCircuitSelected }) =
                       onClick={() => handleSelect(c.name)}
                       sx={{
                         bgcolor: isActive ? '#06b6d4' : 'transparent',
-                        color: isActive ? '#0f172a' : '#38bdf8',
+                        color: isActive ? 'var(--surface-subtle)' : '#38bdf8',
                         borderColor: '#334155',
                         fontWeight: 700,
                       }}
@@ -123,7 +123,7 @@ export const CircuitList: React.FC<CircuitListProps> = ({ onCircuitSelected }) =
                       variant="text"
                       size="small"
                       onClick={() => handleInspect(c.name)}
-                      sx={{ color: '#9ca3af', minWidth: 36 }}
+                      sx={{ color: 'var(--text-sub)', minWidth: 36 }}
                     >
                       <Eye size={16} />
                     </Button>
@@ -138,14 +138,14 @@ export const CircuitList: React.FC<CircuitListProps> = ({ onCircuitSelected }) =
       {/* Circuit Geometry Inspection Modal */}
       {selectedCircuit && (
         <Dialog open={!!selectedCircuit} onClose={() => setSelectedCircuit(null)} maxWidth="md" fullWidth>
-          <DialogTitle sx={{ bgcolor: '#111827', color: '#f3f4f6', fontWeight: 700 }}>
+          <DialogTitle sx={{ bgcolor: 'var(--surface-card)', color: 'var(--text-main)', fontWeight: 700 }}>
             Circuit Geometry Inspection: {selectedCircuit.name}
           </DialogTitle>
-          <DialogContent sx={{ bgcolor: '#111827', color: '#9ca3af' }}>
+          <DialogContent sx={{ bgcolor: 'var(--surface-card)', color: 'var(--text-sub)' }}>
             <Grid container spacing={2} sx={{ my: 1 }}>
               <Grid item xs={4}>
                 <Typography variant="caption">COUNTRY</Typography>
-                <Typography variant="h6" sx={{ color: '#f9fafb' }}>{selectedCircuit.country}</Typography>
+                <Typography variant="h6" sx={{ color: 'var(--text-main)' }}>{selectedCircuit.country}</Typography>
               </Grid>
               <Grid item xs={4}>
                 <Typography variant="caption">TRACK LENGTH</Typography>
@@ -156,11 +156,11 @@ export const CircuitList: React.FC<CircuitListProps> = ({ onCircuitSelected }) =
                 <Typography variant="h6" sx={{ color: '#10b981', fontFamily: 'monospace' }}>{selectedCircuit.resolution_m} m/pixel</Typography>
               </Grid>
             </Grid>
-            <Box sx={{ bgcolor: '#0b0f19', p: 2, borderRadius: 2, border: '1px solid #1f2937', mt: 2 }}>
-              <Typography variant="caption" sx={{ color: '#6b7280', display: 'block', mb: 1 }}>
+            <Box sx={{ bgcolor: 'var(--surface-canvas)', p: 2, borderRadius: 2, border: '1px solid #1f2937', mt: 2 }}>
+              <Typography variant="caption" sx={{ color: 'var(--text-dim)', display: 'block', mb: 1 }}>
                 CENTERLINE & RACELINE WAYPOINTS PREVIEW ({selectedCircuit.centerline_preview.length} points)
               </Typography>
-              <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: '0.8rem', color: '#94a3b8' }}>
+              <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: '0.8rem', color: 'var(--text-sub)' }}>
                 First coordinate: [{selectedCircuit.centerline_preview[0]?.[0]}, {selectedCircuit.centerline_preview[0]?.[1]}]
                 <br />
                 Has High-Speed Raceline: {selectedCircuit.has_raceline ? 'YES' : 'NO'} | Has Occupancy Raster: {selectedCircuit.has_raster_map ? 'YES' : 'NO'}

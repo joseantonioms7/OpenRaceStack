@@ -6,12 +6,15 @@ Fleet asset catalog management, kinematic profiles, and sensor configurations.
 from datetime import datetime, timezone
 from typing import Any
 
+from Localization.core.dynamics import VehicleParameterManager
+
 from ..schemas.vehicle import VehicleCreate, VehicleResponse, VehicleUpdate
 
 
 class VehicleService:
     def __init__(self):
-        # Default in-memory seed catalog
+        self.param_manager = VehicleParameterManager()
+        # Default in-memory seed catalog synchronized with VehicleParameterManager
         self._vehicles: dict[str, VehicleResponse] = {}
         self._seed_default_vehicles()
 
@@ -80,9 +83,32 @@ class VehicleService:
             created_at=now,
             updated_at=now
         )
+        v4_params = self.param_manager.get("roboracer")
+        v4 = VehicleResponse(
+            id="apex-roboracer-01",
+            name="Apex-RoboRacer 1:18 Scaled Racer",
+            vehicle_type="ROBORACER_SCALE",
+            wheelbase_m=v4_params.wheelbase,
+            track_width_m=v4_params.track_width,
+            mass_kg=v4_params.mass,
+            max_steering_rad=v4_params.max_steering_angle,
+            max_accel_mps2=v4_params.max_accel,
+            max_speed_mps=v4_params.max_velocity,
+            sensor_extrinsics={
+                "gnss": {"dx": -0.05, "dy": 0.0, "dtheta": 0.0},
+                "lidar": {"dx": 0.10, "dy": 0.0, "dtheta": 0.0},
+                "camera": {"dx": 0.12, "dy": 0.0, "dtheta": 0.0},
+                "imu": {"dx": 0.0, "dy": 0.0, "dtheta": 0.0},
+            },
+            firmware_version="2.0.0",
+            is_active="ACTIVE",
+            created_at=now,
+            updated_at=now,
+        )
         self._vehicles[v1.id] = v1
         self._vehicles[v2.id] = v2
         self._vehicles[v3.id] = v3
+        self._vehicles[v4.id] = v4
 
     def list_vehicles(self) -> list[VehicleResponse]:
         return list(self._vehicles.values())

@@ -1,0 +1,511 @@
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/api/v1/monitoring.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/main.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/services/simulation_service.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/services/vehicle_service.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'examples/01_vehicle_dynamics_rk4.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/api/client.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/common/MetricCard.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/common/Navbar.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/common/Sidebar.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/monitoring/LiveCockpit.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/monitoring/TrackVisualizer.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/main.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/theme/theme.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/types/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'localization/core/__init__.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'localization/core/adaptation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'localization/core/dynamics.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'localization/core/frenet_mpc.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'localization/core/pure_pursuit.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'localization/core/raceline_optimizer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'localization/core/stanley.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'localization/core/sys_id.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pyproject.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'requirements.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/benchmark_vehicles.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/integration/test_backend_api.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/unit/test_benchmarks.py', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mindex 1e6fbd5..379757c 100644[m
+[1m--- a/.gitignore[m
+[1m+++ b/.gitignore[m
+[36m@@ -42,6 +42,7 @@[m [mThumbs.db[m
+ *.sqlite[m
+ *.sqlite3[m
+ benchmark_results.json[m
+[32m+[m[32madaptation_experiment_results.json[m
+ [m
+ # Environment variables & secrets[m
+ .env[m
+[1mdiff --git a/CHANGELOG.md b/CHANGELOG.md[m
+[1mindex 9e00b46..4e97f69 100644[m
+[1m--- a/CHANGELOG.md[m
+[1m+++ b/CHANGELOG.md[m
+[36m@@ -7,6 +7,22 @@[m [mand this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0[m
+ [m
+ ---[m
+ [m
+[32m+[m[32m## [2.0.0] - 2026-11-28[m
+[32m+[m
+[32m+[m[32m### OpenRaceStack v2.0 Complete Release (Prompts 04, 05, 06 & Full Audit Validation)[m
+[32m+[m[32m- **Vehicle Abstraction & Dynamics (`dynamics.py`, `configs/vehicles/*.yaml`):**[m
+[32m+[m[32m  - Added `VehicleModel(ABC)`, `VehicleParameterManager` (with YAML/JSON loading, saving, and `create_model()` factory), `VehicleModelValidator`, and declarative configs for `f1tenth.yaml`, `roboracer.yaml`, and `av21.yaml`.[m
+[32m+[m[32m  - Added `max_velocity` and `default_model_fidelity` to `VehicleParameters` and calibrated full-scale tire cornering stiffness presets (`GO_KART_PARAMS`, `AV21_PARAMS`, `PASSENGER_GT_PARAMS`).[m
+[32m+[m[32m- **System Identification & Cross-Platform Adaptation (`sys_id.py`, `adaptation.py`):**[m
+[32m+[m[32m  - Implemented `SystemIdentifier(ABC)`, `BatchSystemIdentifier` (with coupled lateral force and yaw moment regression), `OnlineVehicleSystemIdentifier` (RLS), `BayesianOptimizationIdentifier` (Gaussian Process LCB), and `UncertaintyQuantifier`.[m
+[32m+[m[32m  - Implemented `ModelMismatchDetector` ($\chi^2$ NIS gating), `CrossPlatformAdaptationManager` with pre-update physical validation gating, and `scripts/reproducible_adaptation_experiment.py`.[m
+[32m+[m[32m- **Autonomous Racing Intelligence (`trajectory_planning.py`, `controller_interface.py`, `pid.py`, `lqr.py`, `nmpc.py`, `adaptive_mpc.py`, `controller_evaluation.py`):**[m
+[32m+[m[32m  - Implemented `TrajectoryPlanner(ABC)`, `GlobalPathPlanner` (with `VehicleDynamicsState` support and obstacle deflection), `GeometricRacingLine`, `TimeOptimalTrajectoryPlanner`, and `DynamicFeasibilityValidator`.[m
+[32m+[m[32m  - Implemented `Controller(ABC)`, `ControlCommand.to_vehicle_command()`, and 7 benchmarked controllers: `PIDController`, `PurePursuitController`, `StanleyController`, `LQRController`, `FrenetMPCController`, `NonlinearMPCController`, and `AdaptiveMPCController`.[m
+[32m+[m[32m  - Added `ControllerEvaluator`, `examples/08_racing_intelligence_benchmarks.py`, and expanded automated test suite to **171 passing unit and integration tests**.[m
+[32m+[m
+[32m+[m[32m---[m
+[32m+[m
+ ## [2.1.0-rc1] - 2026-11-15[m
+ [m
+ ### OpenRaceStack Modular Autonomous Racing Framework Release Candidate 1[m
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 5568967..0dbc3f7 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -391,11 +391,16 @@[m [mws.onmessage = (event) => {[m
+ [m
+ ## 🧪 Automated Testing & CI Verification[m
+ [m
+[31m-ApexPathAI & OpenRaceStack maintain **100% test pass rates** across all 23 test suites and 111 unit & integration tests:[m
+[32m+[m[32mApexPathAI & OpenRaceStack maintain **100% test pass rates** across all 29 test suites and **171 unit & integration tests** (including full 8-stage closed-loop v2.0 verification across F1TENTH, RoboRacer, Go-Kart, and Dallara AV-21 platforms, 7 tracking controllers, trajectory planners, and cross-platform system identification):[m
+ [m
+ ```bash[m
+ # Execute full Pytest test matrix[m
+ pytest tests/ -v[m
+[32m+[m
+[32m+[m[32m# Run cross-platform vehicle dynamics & adaptation benchmarks[m
+[32m+[m[32mpython scripts/benchmark_vehicles.py[m
+[32m+[m[32mpython scripts/reproducible_adaptation_experiment.py[m
+[32m+[m[32mpython examples/08_racing_intelligence_benchmarks.py[m
+ ```[m
+ [m
+ ```text[m
+[1mdiff --git a/backend/app/api/v1/monitoring.py b/backend/app/api/v1/monitoring.py[m
+[1mindex 019e48f..55fe0e8 100644[m
+[1m--- a/backend/app/api/v1/monitoring.py[m
+[1m+++ b/backend/app/api/v1/monitoring.py[m
+[36m@@ -20,6 +20,14 @@[m [mclass EStopPayload(BaseModel):[m
+     active: bool[m
+ [m
+ [m
+[32m+[m[32mclass ControllerSelectPayload(BaseModel):[m
+[32m+[m[32m    controller: str[m
+[32m+[m
+[32m+[m
+[32m+[m[32mclass SimulationControlPayload(BaseModel):[m
+[32m+[m[32m    action: str  # "pause" | "resume"[m
+[32m+[m
+[32m+[m
+ @router.websocket("/ws")[m
+ async def websocket_telemetry_stream(websocket: WebSocket):[m
+     """[m
+[36m@@ -81,3 +89,46 @@[m [mdef get_safety_events() -> dict[str, Any]:[m
+         "estop_active": simulation_service.estop_active,[m
+         "events": events[m
+     }[m
+[32m+[m
+[32m+[m
+[32m+[m[32m@router.get("/controllers")[m
+[32m+[m[32mdef list_controllers() -> dict[str, Any]:[m
+[32m+[m[32m    """Lists available OpenRaceStack v2.0 tracking controllers and simulation state."""[m
+[32m+[m[32m    return {[m
+[32m+[m[32m        "active_controller": simulation_service.active_controller_name,[m
+[32m+[m[32m        "is_paused": simulation_service.is_paused,[m
+[32m+[m[32m        "controllers": [[m
+[32m+[m[32m            {"id": "mpc", "name": "Kinematic MPC (Default)", "category": "Optimal Control"},[m
+[32m+[m[32m            {"id": "frenet_mpc", "name": "Frenet-Frame MPC (QP)", "category": "Optimal Control"},[m
+[32m+[m[32m            {"id": "adaptive_mpc", "name": "Adaptive MPC (Online Friction)", "category": "Adaptive Control"},[m
+[32m+[m[32m            {"id": "nmpc", "name": "Nonlinear MPC (SLSQP)", "category": "Optimal Control"},[m
+[32m+[m[32m            {"id": "lqr", "name": "LQR (Riccati + Feedforward)", "category": "State-Space"},[m
+[32m+[m[32m            {"id": "stanley", "name": "Stanley Front-Axle", "category": "Geometric"},[m
+[32m+[m[32m            {"id": "pure_pursuit", "name": "Adaptive Pure Pursuit", "category": "Geometric"},[m
+[32m+[m[32m            {"id": "pid", "name": "PID + Curvature FF", "category": "Classical"},[m
+[32m+[m[32m        ],[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m
+[32m+[m[32m@router.post("/controller")[m
+[32m+[m[32mdef select_controller(payload: ControllerSelectPayload) -> dict[str, Any]:[m
+[32m+[m[32m    """Switches the live tracking controller in the 20 Hz simulation loop."""[m
+[32m+[m[32m    simulation_service.select_controller(payload.controller)[m
+[32m+[m[32m    return {[m
+[32m+[m[32m        "status": "success",[m
+[32m+[m[32m        "active_controller": simulation_service.active_controller_name,[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m
+[32m+[m[32m@router.post("/simulation")[m
+[32m+[m[32mdef control_simulation(payload: SimulationControlPayload) -> dict[str, Any]:[m
+[32m+[m[32m    """Pauses or resumes the live 20 Hz simulation loop."""[m
+[32m+[m[32m    action = payload.action.lower()[m
+[32m+[m[32m    if action == "pause":[m
+[32m+[m[32m        simulation_service.pause()[m
+[32m+[m[32m    elif action == "resume":[m
+[32m+[m[32m        simulation_service.resume()[m
+[32m+[m[32m    return {[m
+[32m+[m[32m        "status": "success",[m
+[32m+[m[32m        "is_paused": simulation_service.is_paused,[m
+[32m+[m[32m    }[m
+[1mdiff --git a/backend/app/main.py b/backend/app/main.py[m
+[1mindex 26c2a9c..9e68fb7 100644[m
+[1m--- a/backend/app/main.py[m
+[1m+++ b/backend/app/main.py[m
+[36m@@ -100,44 +100,17 @@[m [mdef health_check():[m
+     }[m
+ [m
+ [m
+[31m-# Static Frontend Mounting (when built)[m
+[32m+[m[32m# Static Frontend Mounting (serves compiled React dist if present, else zero-dependency Mission Control UI)[m
+ frontend_dist = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"[m
+[32m+[m[32membedded_cockpit = Path(__file__).resolve().parent / "static" / "cockpit.html"[m
+ if frontend_dist.is_dir():[m
+     app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")[m
+ else:[m
+     @app.get("/", include_in_schema=False)[m
+[31m-    def root_fallback():[m
+[31m-        return HTMLResponse([m
+[31m-            f"""<!DOCTYPE html>[m
+[31m-<html>[m
+[31m-<head>[m
+[31m-    <title>{settings.PROJECT_NAME}</title>[m
+[31m-    <style>[m
+[31m-        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }}[m
+[31m-        .card {{ background: #1e293b; padding: 40px; border-radius: 12px; border: 1px solid #334155; max-width: 650px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }}[m
+[31m-        h1 {{ color: #38bdf8; margin-top: 0; }}[m
+[31m-        a {{ color: #38bdf8; text-decoration: none; font-weight: bold; }}[m
+[31m-        .btn {{ display: inline-block; background: #0284c7; color: white; padding: 12px 24px; border-radius: 6px; margin: 10px 5px; }}[m
+[31m-        .btn:hover {{ background: #0369a1; }}[m
+[31m-        .badge {{ background: #065f46; color: #34d399; padding: 4px 10px; border-radius: 9999px; font-size: 0.8rem; font-weight: bold; }}[m
+[31m-    </style>[m
+[31m-</head>[m
+[31m-<body>[m
+[31m-    <div class="card">[m
+[31m-        <span class="badge">API ACTIVE & HEALTHY</span>[m
+[31m-        <h1>ApexPathAI v{settings.VERSION}</h1>[m
+[31m-        <p>Autonomous Vehicle Localization, State Estimation & Proving Ground Validation Platform.</p>[m
+[31m-        <div style="margin: 30px 0;">[m
+[31m-            <a href="/docs" class="btn">Explore Interactive API Docs</a>[m
+[31m-            <a href="/health" class="btn" style="background: #334155;">Health Check</a>[m
+[31m-        </div>[m
+[31m-        <p style="color: #94a3b8; font-size: 0.9rem;">[m
+[31m-            Run frontend in <code>frontend/</code> via <code>npm run dev</code> or launch full multi-container stack with <code>docker compose up</code>.[m
+[31m-        </p>[m
+[31m-    </div>[m
+[31m-</body>[m
+[31m-</html>"""[m
+[31m-        )[m
+[32m+[m[32m    def root_cockpit():[m
+[32m+[m[32m        if embedded_cockpit.is_file():[m
+[32m+[m[32m            return HTMLResponse(embedded_cockpit.read_text(encoding="utf-8"))[m
+[32m+[m[32m        return HTMLResponse(f"<h1>ApexPathAI v{settings.VERSION}</h1><p><a href='/docs'>API Docs</a></p>")[m
+ [m
+ [m
+ def start():[m
+[1mdiff --git a/backend/app/services/simulation_service.py b/backend/app/services/simulation_service.py[m
+[1mindex 2995d8a..65457ea 100644[m
+[1m--- a/backend/app/services/simulation_service.py[m
+[1m+++ b/backend/app/services/simulation_service.py[m
+[36m@@ -18,23 +18,39 @@[m [mfrom ..core.redis import broker[m
+ [m
+ # Import core algorithms from package[m
+ try:[m
+[32m+[m[32m    from Localization.core.adaptive_mpc import AdaptiveMPCConfig, AdaptiveMPCController[m
+[32m+[m[32m    from Localization.core.dynamics import DynamicBicycleModel, VehicleParameterManager[m
+     from Localization.core.eskf_3d import ErrorStateKalmanFilter3D[m
+[32m+[m[32m    from Localization.core.frenet_mpc import FrenetMPCConfig, FrenetMPCController[m
+     from Localization.core.fusion_engine import MultiSensorFusionEngine[m
+[32m+[m[32m    from Localization.core.lqr import LQRController[m
+     from Localization.core.map_manager import MapManager[m
+     from Localization.core.mpc_controller import ModelPredictiveController[m
+[32m+[m[32m    from Localization.core.nmpc import NMPCConfig, NonlinearMPCController[m
+[32m+[m[32m    from Localization.core.pid import PIDController[m
+[32m+[m[32m    from Localization.core.pure_pursuit import PurePursuitConfig, PurePursuitController[m
+     from Localization.core.sensor_interface import GNSSMeasurement[m
+     from Localization.core.session_orchestrator import SessionOrchestrator[m
+[32m+[m[32m    from Localization.core.stanley import StanleyController[m
+     from Localization.core.stress_replay_engine import StressReplayEngine[m
+     from Localization.utils.track_loader import TrackLoader[m
+ except ImportError:[m
+[32m+[m[32m    from core.adaptive_mpc import AdaptiveMPCConfig, AdaptiveMPCController  # type: ignore[m
+[32m+[m[32m    from core.dynamics import DynamicBicycleModel, VehicleParameterManager  # type: ignore[m
+     from core.eskf_3d import ErrorStateKalmanFilter3D  # type: ignore[m
+[32m+[m[32m    from core.frenet_mpc import FrenetMPCConfig, FrenetMPCController  # type: ignore[m
+     from core.fusion_engine import MultiSensorFusionEngine  # type: ignore[m
+[32m+[m[32m    from core.lqr import LQRController  # type: ignore[m
+     from core.map_manager import MapManager  # type: ignore[m
+     from core.mpc_controller import ModelPredictiveController  # type: ignore[m
+[32m+[m[32m    from core.nmpc import NMPCConfig, NonlinearMPCController  # type: ignore[m
+[32m+[m[32m    from core.pid import PIDController  # type: ignore[m
+[32m+[m[32m    from core.pure_pursuit import PurePursuitConfig, PurePursuitController  # type: ignore[m
+     from core.sensor_interface import GNSSMeasurement  # type: ignore[m
+     from core.session_orchestrator import (  # type: ignore[m
+         SessionOrchestrator,[m
+     )[m
+[32m+[m[32m    from core.stanley import StanleyController  # type: ignore[m
+     from core.stress_replay_engine import (  # type: ignore[m
+         StressReplayEngine,[m
+     )[m
+[36m@@ -53,10 +69,14 @@[m [mclass SimulationService:[m
+         self.active_vehicle_id = settings.DEFAULT_VEHICLE_ID[m
+         [m
+         # State estimation & control stacks[m
+[32m+[m[32m        self.param_manager = VehicleParameterManager()[m
+[32m+[m[32m        self.vehicle_params = self.param_manager.get("f1tenth")[m
+[32m+[m[32m        self.dynamics_model: DynamicBicycleModel = DynamicBicycleModel(params=self.vehicle_params)[m
+[32m+[m[32m        self.active_controller_name: str = "mpc"[m
+         self.map_mgr: MapManager | None = None[m
+         self.fusion: MultiSensorFusionEngine | None = None[m
+         self.eskf: ErrorStateKalmanFilter3D | None = None[m
+[31m-        self.mpc: ModelPredictiveController | None = None[m
+[32m+[m[32m        self.mpc: Any = None[m
+         self.orchestrator = SessionOrchestrator()[m
+         self.stress_engine = StressReplayEngine(datasets_dir=settings.DATASETS_DIR)[m
+         [m
+[36m@@ -144,9 +164,44 @@[m [mclass SimulationService:[m
+ [m
+     def select_vehicle(self, vehicle_id: str, wheelbase_m: float = 0.33) -> bool:[m
+         self.active_vehicle_id = vehicle_id[m
+[31m-        if self.mpc:[m
+[32m+[m[32m        preset_key = "av21" if "av21" in vehicle_id.lower() else ("roboracer" if "roboracer" in vehicle_id.lower() else "f1tenth")[m
+[32m+[m[32m        self.vehicle_params = self.param_manager.get(preset_key)[m
+[32m+[m[32m        self.dynamics_model = DynamicBicycleModel(params=self.vehicle_params)[m
+[32m+[m[32m        if self.mpc and hasattr(self.mpc, "wheelbase_m"):[m
+             self.mpc.wheelbase_m = wheelbase_m[m
+[31m-        logger.info("Vehicle switched to '%s' (wheelbase: %.2f m).", vehicle_id, wheelbase_m)[m
+[32m+[m[32m        logger.info("Vehicle switched to '%s' (preset: %s, wheelbase: %.2f m).", vehicle_id, preset_key, wheelbase_m)[m
+[32m+[m[32m        return True[m
+[32m+[m
+[32m+[m[32m    def select_controller(self, controller_type: str) -> bool:[m
+[32m+[m[32m        """Dynamically switches the active trajectory tracking controller."""[m
+[32m+[m[32m        ctype = controller_type.lower()[m
+[32m+[m[32m        if ctype == "pid":[m
+[32m+[m[32m            self.mpc = PIDController(params=self.vehicle_params)[m
+[32m+[m[32m        elif ctype == "pure_pursuit":[m
+[32m+[m[32m            self.mpc = PurePursuitController(config=PurePursuitConfig(wheelbase_m=self.vehicle_params.wheelbase))[m
+[32m+[m[32m        elif ctype == "stanley":[m
+[32m+[m[32m            self.mpc = StanleyController(wheelbase_m=self.vehicle_params.wheelbase)[m
+[32m+[m[32m        elif ctype == "lqr":[m
+[32m+[m[32m            self.mpc = LQRController(params=self.vehicle_params)[m
+[32m+[m[32m        elif ctype == "frenet_mpc":[m
+[32m+[m[32m            self.mpc = FrenetMPCController([m
+[32m+[m[32m                config=FrenetMPCConfig(wheelbase_m=self.vehicle_params.wheelbase, horizon_steps=8, dt=self.dt)[m
+[32m+[m[32m            )[m
+[32m+[m[32m        elif ctype == "nmpc":[m
+[32m+[m[32m            self.mpc = NonlinearMPCController([m
+[32m+[m[32m                config=NMPCConfig(horizon_steps=6, dt=self.dt, max_iter=12),[m
+[32m+[m[32m                params=self.vehicle_params,[m
+[32m+[m[32m            )[m
+[32m+[m[32m        elif ctype == "adaptive_mpc":[m
+[32m+[m[32m            self.mpc = AdaptiveMPCController([m
+[32m+[m[32m                config=AdaptiveMPCConfig(wheelbase_m=self.vehicle_params.wheelbase, horizon_steps=8, dt=self.dt),[m
+[32m+[m[32m                params=self.vehicle_params,[m
+[32m+[m[32m            )[m
+[32m+[m[32m        else:[m
+[32m+[m[32m            self.mpc = ModelPredictiveController(wheelbase_m=self.vehicle_params.wheelbase, horizon_steps=15, dt=self.dt)[m
+[32m+[m[32m            ctype = "mpc"[m
+[32m+[m[32m        self.active_controller_name = ctype[m
+[32m+[m[32m        logger.info("Active controller switched to '%s'.", ctype)[m
+         return True[m
+ [m
+     def set_estop(self, active: bool) -> bool:[m
+[36m@@ -305,6 +360,8 @@[m [mclass SimulationService:[m
+             "circuit": self.active_track_name,[m
+             "session_id": self.orchestrator.active_session.session_id if self.orchestrator.active_session else None,[m
+             "vehicle_id": self.active_vehicle_id,[m
+[32m+[m[32m            "active_controller": self.active_controller_name,[m
+[32m+[m[32m            "is_paused": self.is_paused,[m
+             "pose": {[m
+                 "x": round(x_est, 3),[m
+                 "y": round(y_est, 3),[m
+[36m@@ -318,21 +375,21 @@[m [mclass SimulationService:[m
+             },[m
+             "dynamics": {[m
+                 "speed_kph": round(v_est * 3.6, 1),[m
+[31m-                "accel_mps2": round(mpc_cmd.acceleration_mps2, 2),[m
+[32m+[m[32m                "accel_mps2": round(float(getattr(mpc_cmd, "acceleration_mps2", 0.0)), 2),[m
+                 "lat_accel_g": round(abs(v_est * float(self.fusion.ekf.x[4, 0])) / 9.81, 2),[m
+                 "heading_error_deg": round(yaw_err_deg, 2),[m
+                 "position_error_m": round(pos_err, 3),[m
+             },[m
+             "actuation": {[m
+[31m-                "steering_angle_rad": round(mpc_cmd.steering_angle_rad, 4),[m
+[31m-                "steering_angle_deg": round(math.degrees(mpc_cmd.steering_angle_rad), 2),[m
+[31m-                "acceleration_mps2": round(mpc_cmd.acceleration_mps2, 2),[m
+[31m-                "target_velocity_mps": round(mpc_cmd.target_velocity_mps, 2),[m
+[31m-                "cross_track_error_m": round(mpc_cmd.cross_track_error_m, 3),[m
+[31m-                "heading_error_rad": round(mpc_cmd.heading_error_rad, 4),[m
+[31m-                "is_saturated_steering": mpc_cmd.is_saturated_steering,[m
+[31m-                "is_saturated_accel": mpc_cmd.is_saturated_accel,[m
+[31m-                "solve_time_ms": round(mpc_cmd.solve_time_ms, 2),[m
+[32m+[m[32m                "steering_angle_rad": round(float(getattr(mpc_cmd, "steering_angle_rad", 0.0)), 4),[m
+[32m+[m[32m                "steering_angle_deg": round(math.degrees(float(getattr(mpc_cmd, "steering_angle_rad", 0.0))), 2),[m
+[32m+[m[32m                "acceleration_mps2": round(float(getattr(mpc_cmd, "acceleration_mps2", 0.0)), 2),[m
+[32m+[m[32m                "target_velocity_mps": round(float(getattr(mpc_cmd, "target_velocity_mps", v_est)), 2),[m
+[32m+[m[32m                "cross_track_error_m": round(float(getattr(mpc_cmd, "cross_track_error_m", 0.0)), 3),[m
+[32m+[m[32m                "heading_error_rad": round(float(getattr(mpc_cmd, "heading_error_rad", 0.0)), 4),[m
+[32m+[m[32m                "is_saturated_steering": bool(getattr(mpc_cmd, "is_saturated_steering", getattr(mpc_cmd, "is_saturated", False))),[m
+[32m+[m[32m                "is_saturated_accel": bool(getattr(mpc_cmd, "is_saturated_accel", False)),[m
+[32m+[m[32m                "solve_time_ms": round(float(getattr(mpc_cmd, "solve_time_ms", 0.0)), 2),[m
+             },[m
+             "diagnostics": {[m
+                 "active_primary_source": snap["active_source"],[m
+[1mdiff --git a/backend/app/services/vehicle_service.py b/backend/app/services/vehicle_service.py[m
+[1mindex e647d7f..5add920 100644[m
+[1m--- a/backend/app/services/vehicle_service.py[m
+[1m+++ b/backend/app/services/vehicle_service.py[m
+[36m@@ -6,12 +6,15 @@[m [mFleet asset catalog management, kinematic profiles, and sensor configurations.[m
+ from datetime import datetime, timezone[m
+ from typing import Any[m
+ [m
+[32m+[m[32mfrom Localization.core.dynamics import VehicleParameterManager[m
+[32m+[m
+ from ..schemas.vehicle import VehicleCreate, VehicleResponse, VehicleUpdate[m
+ [m
+ [m
+ class VehicleService:[m
+     def __init__(self):[m
+[31m-        # Default in-memory seed catalog[m
+[32m+[m[32m        self.param_manager = VehicleParameterManager()[m
+[32m+[m[32m        # Default in-memory seed catalog synchronized with VehicleParameterManager[m
+         self._vehicles: dict[str, VehicleResponse] = {}[m
+         self._seed_default_vehicles()[m
+ [m
+[36m@@ -80,9 +83,32 @@[m [mclass VehicleService:[m
+             created_at=now,[m
+             updated_at=now[m
+         )[m
+[32m+[m[32m        v4_params = self.param_manager.get("roboracer")[m
+[32m+[m[32m        v4 = VehicleResponse([m
+[32m+[m[32m            id="apex-roboracer-01",[m
+[32m+[m[32m            name="Apex-RoboRacer 1:18 Scaled Racer",[m
+[32m+[m[32m            vehicle_type="ROBORACER_SCALE",[m
+[32m+[m[32m            wheelbase_m=v4_params.wheelbase,[m
+[32m+[m[32m            track_width_m=v4_params.track_width,[m
+[32m+[m[32m            mass_kg=v4_params.mass,[m
+[32m+[m[32m            max_steering_rad=v4_params.max_steering_angle,[m
+[32m+[m[32m            max_accel_mps2=v4_params.max_accel,[m
+[32m+[m[32m            max_speed_mps=v4_params.max_velocity,[m
+[32m+[m[32m            sensor_extrinsics={[m
+[32m+[m[32m                "gnss": {"dx": -0.05, "dy": 0.0, "dtheta": 0.0},[m
+[32m+[m[32m                "lidar": {"dx": 0.10, "dy": 0.0, "dtheta": 0.0},[m
+[32m+[m[32m                "camera": {"dx": 0.12, "dy": 0.0, "dtheta": 0.0},[m
+[32m+[m[32m                "imu": {"dx": 0.0, "dy": 0.0, "dtheta": 0.0},[m
+[32m+[m[32m            },[m
+[32m+[m[32m            firmware_version="2.0.0",[m
+[32m+[m[32m            is_active="ACTIVE",[m
+[32m+[m[32m            created_at=now,[m
+[32m+[m[32m            updated_at=now,[m
+[32m+[m[32m        )[m
+         self._vehicles[v1.id] = v1[m
+         self._vehicles[v2.id] = v2[m
+         self._vehicles[v3.id] = v3[m
+[32m+[m[32m        self._vehicles[v4.id] = v4[m
+ [m
+     def list_vehicles(self) -> list[VehicleResponse]:[m
+         return list(self._vehicles.values())[m
+[1mdiff --git a/examples/01_vehicle_dynamics_rk4.py b/examples/01_vehicle_dynamics_rk4.py[m
+[1mindex 47498be..72c3607 100644[m
+[1m--- a/examples/01_vehicle_dynamics_rk4.py[m
+[1m+++ b/examples/01_vehicle_dynamics_rk4.py[m
+[36m@@ -1,51 +1,85 @@[m
+ """[m
+[31m-Example 01: Vehicle Dynamics & RK4 Integration (OpenRaceStack)[m
+[32m+[m[32mExample 01: Vehicle Abstraction, Dynamics & RK4 Integration (OpenRaceStack)[m
+ Demonstrates high-fidelity dynamic single-track bicycle simulation with[m
+[31m-Pacejka tire model, longitudinal load transfer, and RK4 numerical integration.[m
+[32m+[m[32mPacejka tire model, longitudinal load transfer, vehicle parameter management,[m
+[32m+[m[32mRoboRacer vs F1TENTH vs AV-21 platforms, and validation diagnostics.[m
+ """[m
+ [m
+[32m+[m[32mfrom pathlib import Path[m
+[32m+[m
+ from Localization.core.dynamics import ([m
+[31m-    AV21_PARAMS,[m
+[31m-    F1TENTH_PARAMS,[m
+     DynamicBicycleModel,[m
+     DynamicControlInput,[m
+     VehicleDynamicsState,[m
+[32m+[m[32m    VehicleModelValidator,[m
+[32m+[m[32m    VehicleParameterManager,[m
+ )[m
+ [m
+ [m
+ def run_dynamics_demo():[m
+[31m-    print("=" * 70)[m
+[31m-    print("OpenRaceStack — Example 01: High-Fidelity Vehicle Dynamics Simulation")[m
+[31m-    print("=" * 70)[m
+[32m+[m[32m    print("=" * 80)[m
+[32m+[m[32m    print("OpenRaceStack — Example 01: Vehicle Dynamics & Abstraction Layer")[m
+[32m+[m[32m    print("=" * 80)[m
+[32m+[m
+[32m+[m[32m    # 1. Vehicle Parameter Manager and Configuration Loading[m
+[32m+[m[32m    mgr = VehicleParameterManager()[m
+[32m+[m[32m    print(f"Registered vehicle presets: {', '.join(mgr.list_vehicles())}")[m
+[32m+[m
+[32m+[m[32m    config_dir = Path(__file__).resolve().parents[1] / "configs" / "vehicles"[m
+[32m+[m[32m    f1_params = mgr.load_from_yaml(config_dir / "f1tenth.yaml")[m
+[32m+[m[32m    robo_params = mgr.load_from_yaml(config_dir / "roboracer.yaml")[m
+[32m+[m[32m    av_params = mgr.load_from_yaml(config_dir / "av21.yaml")[m
+ [m
+[31m-    # 1. Instantiate 1:10 scale F1TENTH and full-scale IndyCar AV-21[m
+[31m-    f1_model = DynamicBicycleModel(params=F1TENTH_PARAMS)[m
+[31m-    av_model = DynamicBicycleModel(params=AV21_PARAMS)[m
+[32m+[m[32m    # 2. Model Validation Diagnostics[m
+[32m+[m[32m    print("\n--- Vehicle Parameter Diagnostics ---")[m
+[32m+[m[32m    for p in [f1_params, robo_params, av_params]:[m
+[32m+[m[32m        diag = VehicleModelValidator.validate_parameters(p)[m
+[32m+[m[32m        print(f"[{p.vehicle_name.upper()}] Mass: {p.mass:.2f} kg, Wheelbase: {p.wheelbase:.3f} m, "[m
+[32m+[m[32m              f"Tracks: {p.front_track:.3f}m / {p.rear_track:.3f}m | "[m
+[32m+[m[32m              f"Handling: {diag['handling_characteristic']} "[m
+[32m+[m[32m              f"(Kus = {diag['understeer_gradient_deg_per_g']:.3f} deg/g) | "[m
+[32m+[m[32m              f"Illustrative: {p.is_illustrative}")[m
+[32m+[m
+[32m+[m[32m    # 3. Instantiate Dynamic Bicycle Models[m
+[32m+[m[32m    f1_model = DynamicBicycleModel(params=f1_params)[m
+[32m+[m[32m    robo_model = DynamicBicycleModel(params=robo_params)[m
+[32m+[m[32m    av_model = DynamicBicycleModel(params=av_params)[m
+ [m
+     f1_state = VehicleDynamicsState(x=0.0, y=0.0, psi=0.0, vx=6.0, vy=0.0, omega_z=0.0)[m
+[32m+[m[32m    robo_state = VehicleDynamicsState(x=0.0, y=0.0, psi=0.0, vx=3.0, vy=0.0, omega_z=0.0)[m
+     av_state = VehicleDynamicsState(x=0.0, y=0.0, psi=0.0, vx=35.0, vy=0.0, omega_z=0.0)[m
+ [m
+[31m-    # Step steer command (+0.10 rad) and acceleration (2.0 m/s^2)[m
+[32m+[m[32m    # Actuation commands[m
+     f1_ctrl = DynamicControlInput(steering_angle=0.10, acceleration=2.0)[m
+[32m+[m[32m    robo_ctrl = DynamicControlInput(steering_angle=0.12, acceleration=1.5)[m
+     av_ctrl = DynamicControlInput(steering_angle=0.05, acceleration=3.0)[m
+ [m
+     dt = 0.05[m
+[31m-    print("\nSimulating 1.0 second cornering step response at 20 Hz (dt = 0.05s)...\n")[m
+[31m-    print(f"{'Time (s)':<10} {'F1TENTH Pos (x, y)':<25} {'F1TENTH YawRate':<18} {'AV-21 Pos (x, y)':<25}")[m
+[32m+[m[32m    print("\n--- Simulating 1.0 second cornering step response at 20 Hz (dt = 0.05s) ---")[m
+[32m+[m[32m    print(f"{'Time (s)':<10} {'F1TENTH (x, y)':<22} {'RoboRacer (x, y)':<22} {'AV-21 (x, y)':<22}")[m
+     print("-" * 80)[m
+ [m
+     for step in range(21):[m
+         t = step * dt[m
+         if step % 5 == 0:[m
+             f1_pos = f"({f1_state.x:.2f}, {f1_state.y:.2f})"[m
+[32m+[m[32m            robo_pos = f"({robo_state.x:.2f}, {robo_state.y:.2f})"[m
+             av_pos = f"({av_state.x:.2f}, {av_state.y:.2f})"[m
+[31m-            print(f"{t:<10.2f} {f1_pos:<25} {f1_state.omega_z:<18.3f} {av_pos:<25}")[m
+[32m+[m[32m            print(f"{t:<10.2f} {f1_pos:<22} {robo_pos:<22} {av_pos:<22}")[m
+ [m
+[31m-        f1_state = f1_model.step_rk4(f1_state, f1_ctrl, dt=dt)[m
+[31m-        av_state = av_model.step_rk4(av_state, av_ctrl, dt=dt)[m
+[32m+[m[32m        f1_state = f1_model.step(f1_state, f1_ctrl, dt=dt)[m
+[32m+[m[32m        robo_state = robo_model.step(robo_state, robo_ctrl, dt=dt)[m
+[32m+[m[32m        av_state = av_model.step(av_state, av_ctrl, dt=dt)[m
+ [m
+[31m-    print("\nSimulation complete. Weight transfer & tire slip successfully computed.")[m
+[32
