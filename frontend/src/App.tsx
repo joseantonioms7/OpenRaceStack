@@ -3,7 +3,6 @@ import {
   Box,
   CssBaseline,
   ThemeProvider,
-  PaletteMode,
   Tabs,
   Tab,
   Typography,
@@ -12,9 +11,11 @@ import {
   Alert,
   Chip,
 } from '@mui/material';
+import type { PaletteMode } from '@mui/material';
 import { createAppTheme } from './theme/theme';
 import { Navbar } from './components/common/Navbar';
-import { Sidebar, WorkspaceId, WORKSPACES } from './components/common/Sidebar';
+import { Sidebar, WORKSPACES } from './components/common/Sidebar';
+import type { WorkspaceId } from './components/common/Sidebar';
 import { LiveCockpit } from './components/monitoring/LiveCockpit';
 import { VehicleCatalog } from './components/vehicles/VehicleCatalog';
 import { CircuitList } from './components/circuits/CircuitList';

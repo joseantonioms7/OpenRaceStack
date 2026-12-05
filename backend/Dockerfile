@@ -21,9 +21,10 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
 # Copy repository source code
+COPY README.md LICENSE NOTICE pyproject.toml /app/
 COPY Localization /app/Localization
+COPY configs /app/configs
 COPY backend /app/backend
-COPY pyproject.toml /app/pyproject.toml
 
 # Install package in editable mode
 RUN pip install --no-cache-dir -e . --no-deps

@@ -1,4 +1,5 @@
-import { createTheme, PaletteMode } from '@mui/material/styles';
+import type { PaletteMode } from '@mui/material';
+import { createTheme } from '@mui/material/styles';
 
 export const createAppTheme = (mode: PaletteMode) => {
   const isDark = mode === 'dark';
@@ -59,27 +60,27 @@ export const createAppTheme = (mode: PaletteMode) => {
     },
     components: {
       MuiCssBaseline: {
-        styleOverrides: {
-          ':root': {
-            '--surface-canvas': isDark ? '#0a0f1c' : '#f1f5f9',
-            '--surface-card': isDark ? '#131d31' : '#ffffff',
-            '--surface-subtle': isDark ? '#1a263f' : '#f8fafc',
-            '--border-color': isDark ? '#263449' : '#cbd5e1',
-            '--text-main': isDark ? '#f8fafc' : '#0f172a',
-            '--text-sub': isDark ? '#cbd5e1' : '#475569',
-            '--text-dim': isDark ? '#94a3b8' : '#64748b',
-          },
-          body: {
-            backgroundColor: isDark ? '#0a0f1c' : '#f1f5f9',
-            color: isDark ? '#f8fafc' : '#0f172a',
-            transition: 'background-color 0.2s ease, color 0.2s ease',
-          },
-          '@keyframes pulse': {
-            '0%': { boxShadow: '0 0 0 0 rgba(239, 68, 68, 0.7)' },
-            '70%': { boxShadow: '0 0 0 10px rgba(239, 68, 68, 0)' },
-            '100%': { boxShadow: '0 0 0 0 rgba(239, 68, 68, 0)' },
-          },
-        },
+        styleOverrides: `
+          :root {
+            --surface-canvas: ${isDark ? '#0a0f1c' : '#f1f5f9'};
+            --surface-card: ${isDark ? '#131d31' : '#ffffff'};
+            --surface-subtle: ${isDark ? '#1a263f' : '#f8fafc'};
+            --border-color: ${isDark ? '#263449' : '#cbd5e1'};
+            --text-main: ${isDark ? '#f8fafc' : '#0f172a'};
+            --text-sub: ${isDark ? '#cbd5e1' : '#475569'};
+            --text-dim: ${isDark ? '#94a3b8' : '#64748b'};
+          }
+          body {
+            background-color: ${isDark ? '#0a0f1c' : '#f1f5f9'};
+            color: ${isDark ? '#f8fafc' : '#0f172a'};
+            transition: background-color 0.2s ease, color 0.2s ease;
+          }
+          @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+          }
+        `,
       },
       MuiButton: {
         styleOverrides: {

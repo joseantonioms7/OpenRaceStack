@@ -10,6 +10,7 @@ interface MetricCardProps {
   subtitle?: string;
   tooltip?: string;
   status?: 'nominal' | 'warning' | 'critical' | 'info';
+  color?: string;
   icon?: React.ReactNode;
 }
 
@@ -20,17 +21,23 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   subtitle,
   tooltip,
   status = 'nominal',
+  color,
   icon,
 }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
-  const statusConfig = {
+  const baseStatusConfig = {
     nominal: { color: theme.palette.success.main, label: 'NOMINAL' },
     warning: { color: theme.palette.warning.main, label: 'CAUTION' },
     critical: { color: theme.palette.error.main, label: 'ALERT' },
     info: { color: theme.palette.primary.main, label: 'LIVE' },
   }[status];
+
+  const statusConfig = {
+    color: color || baseStatusConfig.color,
+    label: baseStatusConfig.label,
+  };
 
   return (
     <Card

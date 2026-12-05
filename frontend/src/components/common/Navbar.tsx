@@ -11,9 +11,8 @@ import {
   Select,
   MenuItem,
   FormControl,
-  SelectChangeEvent,
-  PaletteMode,
 } from '@mui/material';
+import type { SelectChangeEvent, PaletteMode } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import {
   ShieldAlert,

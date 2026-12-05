@@ -28,6 +28,7 @@ RUN pip install --no-cache-dir /wheels/* && rm -rf /wheels
 # Copy application source and datasets
 COPY pyproject.toml README.md LICENSE NOTICE ./
 COPY Localization ./Localization
+COPY configs ./configs
 COPY backend ./backend
 
 # Install ApexPathAI in editable mode

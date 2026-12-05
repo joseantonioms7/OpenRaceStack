@@ -75,8 +75,8 @@ export const NavigationQuality: React.FC = () => {
       {loading && <LinearProgress sx={{ mb: 2, bgcolor: 'var(--surface-subtle)', '& .MuiLinearProgress-bar': { bgcolor: '#06b6d4' } }} />}
 
       {/* KPI Cards */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={2.4}>
+      <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 10 }} sx={{ mb: 3 }}>
+        <Grid item xs={12} sm={6} md={2}>
           <MetricCard
             title="Cross-Track RMSE"
             value={data ? `${data.cross_track_rmse_m.toFixed(3)} m` : '--'}
@@ -84,7 +84,7 @@ export const NavigationQuality: React.FC = () => {
             color={data && data.cross_track_rmse_m <= 0.35 ? '#10b981' : '#f59e0b'}
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
+        <Grid item xs={12} sm={6} md={2}>
           <MetricCard
             title="Peak Lateral Error"
             value={data ? `${data.cross_track_max_m.toFixed(3)} m` : '--'}
@@ -92,7 +92,7 @@ export const NavigationQuality: React.FC = () => {
             color={data && data.cross_track_max_m <= 0.60 ? '#10b981' : '#ef4444'}
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
+        <Grid item xs={12} sm={6} md={2}>
           <MetricCard
             title="Heading RMSE"
             value={data ? `${data.heading_error_rmse_deg.toFixed(2)}°` : '--'}
@@ -100,7 +100,7 @@ export const NavigationQuality: React.FC = () => {
             color="#06b6d4"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
+        <Grid item xs={12} sm={6} md={2}>
           <MetricCard
             title="Steering Saturation"
             value={data ? `${data.steering_saturation_rate_pct.toFixed(1)}%` : '--'}
@@ -108,7 +108,7 @@ export const NavigationQuality: React.FC = () => {
             color={data && data.steering_saturation_rate_pct < 5.0 ? '#10b981' : '#f59e0b'}
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
+        <Grid item xs={12} sm={6} md={2}>
           <MetricCard
             title="Tracking Efficiency"
             value={data ? `${data.path_tracking_efficiency_pct.toFixed(1)}%` : '--'}

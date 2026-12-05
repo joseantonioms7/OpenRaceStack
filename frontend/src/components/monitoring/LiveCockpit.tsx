@@ -14,7 +14,7 @@ import {
 import { TelemetryFrame, CircuitDetail } from '../../types';
 import { MetricCard } from '../common/MetricCard';
 import { TrackVisualizer } from './TrackVisualizer';
-import { WorkspaceId } from '../common/Sidebar';
+import type { WorkspaceId } from '../common/Sidebar';
 import { api } from '../../api/client';
 import {
   ResponsiveContainer,
